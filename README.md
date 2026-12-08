@@ -1,0 +1,1 @@
+# riepiloghi-simi-store
