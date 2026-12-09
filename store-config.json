@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "store_id": "riepiloghi-simi-private",
+  "name": {
+    "it_IT": "Catalogo privato Riepiloghi SIMI",
+    "en_US": "Riepiloghi SIMI Private Store"
+  },
+  "description": {
+    "it_IT": "Catalogo privato per installare Riepiloghi SIMI su ZimaOS.",
+    "en_US": "Private catalog for installing Riepiloghi SIMI on ZimaOS."
+  },
+  "maintainer": "Proprietario del server",
+  "url": ""
+}

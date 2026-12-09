@@ -1,0 +1,54 @@
+name: riepiloghi-simi
+services:
+  web:
+    image: ghcr.io/INSERISCI-USERNAME/riepiloghi-simi:1.0.0
+    container_name: riepiloghi-simi
+    restart: unless-stopped
+    ports:
+      - "${WEBUI_PORT:-18080}:8000"
+    volumes:
+      - "${APP_DATA_DIR}/data:/app/data"
+    environment:
+      RIEPILOGHI_DATA: /app/data
+      RIEPILOGHI_HTTPS_ONLY: "0"
+      RIEPILOGHI_MAX_UPLOAD_MB: "25"
+      RIEPILOGHI_MAX_PDF_MB: "10"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/login', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+x-casaos:
+  id: it.riepiloghi-simi.app
+  main: web
+  index: /
+  port_map: "${WEBUI_PORT:-18080}"
+  scheme: http
+  title:
+    it_IT: Riepiloghi SIMI
+    en_US: Riepiloghi SIMI
+  icon: icon.svg
+  category: Productivity
+  architectures:
+    - amd64
+    - arm64
+  version: "1.0.0"
+  tagline:
+    it_IT: Riepiloghi ore, trasferte e costi del personale
+    en_US: Work hours, travel expenses and personnel costs summaries
+  description:
+    it_IT: >-
+      Applicazione web per importare gli export SIMI, calcolare ore, giornate,
+      trasferte e importi, gestire gruppi e utenti, confrontare i costi del personale
+      e produrre esportazioni Excel e CSV. I dati sono conservati nel volume persistente.
+    en_US: >-
+      Web application to import SIMI exports, calculate working hours, days,
+      travel expenses and amounts, manage groups and users, compare personnel costs,
+      and export Excel and CSV files. Data is stored in a persistent volume.
+  author: Proprietario del catalogo privato
+  developer: Riepiloghi SIMI
+  release_notes:
+    it_IT: Prima confezione per catalogo privato ZimaOS.
+    en_US: Initial package for a private ZimaOS catalog.

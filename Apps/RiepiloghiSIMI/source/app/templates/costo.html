@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block titolo %}Costo dipendenti {{ c.mese|nome_mese }} {{ c.anno }}{% endblock %}
+{% block corpo %}
+<p><a href="/costi">← Costo dipendenti</a></p>
+<div class="testata">
+  <div>
+    <h1>{{ c.mese|nome_mese }} {{ c.anno }}</h1>
+    <p class="nota">{{ c.ditta }} · file «{{ c.nome_file }}» caricato il {{ c.caricato_il|data_ora }} da {{ c.caricato_da }}</p>
+  </div>
+  <div class="azioni">
+    <a class="bottone" href="/costi/anno/{{ c.anno }}">Costo-ricavo {{ c.anno }}</a>
+    <a class="bottone" href="/costi/{{ c.id }}/esporta.xlsx">Esporta Excel</a>
+    <a class="bottone" href="/costi/{{ c.id }}/esporta.csv">Esporta CSV</a>
+    <form method="post" action="/costi/{{ c.id }}/elimina" class="inline"
+          data-conferma="Eliminare questo mese di costi?">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="pericolo">Elimina</button>
+    </form>
+  </div>
+</div>
+
+<section class="scheda" id="costi-dipendenti">
+  <div class="scorri">
+  <table>
+    <thead><tr>
+      <th>Matricola</th><th>Dipendente</th><th class="n">G TOTALI GENERALI (€)</th>
+      <th>Lavoratore</th><th class="n">Ore lavorate</th><th class="n">Importo (€)</th>
+      <th class="n">Costo orario (€)</th><th class="n">Importo − costo (€)</th>
+    </tr></thead>
+    <tbody>
+    {% for r in confronto.righe %}
+      <tr>
+        <td>{{ r.codice }}</td>
+        <td>{{ r.nome }}</td>
+        <td class="n">{{ r.costo|euro }}</td>
+        <td>{% if r.simi %}<a href="/lavoratore?nome={{ r.simi|urlencode }}">{{ r.simi }}</a>{% else %}–{% endif %}</td>
+        <td class="n">{% if r.ore is not none %}{{ r.ore|euro }}{% else %}–{% endif %}</td>
+        <td class="n">{% if r.importo is not none %}{{ r.importo|euro }}{% else %}–{% endif %}</td>
+        <td class="n">{% if r.costo_ora is not none %}{{ r.costo_ora|euro }}{% else %}–{% endif %}</td>
+        <td class="n">{% if r.diff is not none %}{{ r.diff|euro }}{% else %}–{% endif %}</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr>
+      <td></td><td>Totale ({{ voci|length }} dipendenti)</td><td class="n">{{ totale|euro }}</td>
+      <td>{{ confronto.n_abbinati }} abbinati</td>
+      <td class="n">{{ confronto.tot.ore|euro }}</td><td class="n">{{ confronto.tot.importo|euro }}</td>
+      <td class="n">{% if confronto.tot.costo_ora is not none %}{{ confronto.tot.costo_ora|euro }}{% else %}–{% endif %}</td>
+      <td class="n">{{ confronto.tot.diff|euro }}</td>
+    </tr></tfoot>
+  </table>
+  </div>
+  {% if confronto.mese_simi %}
+  <p class="nota">Ore e importo sono quelli del mese caricato in «Mesi» ({{ c.mese|nome_mese }} {{ c.anno }}), per i
+  lavoratori abbinati. Costo orario = G TOTALI GENERALI ÷ ore lavorate. «Importo − costo» è la sola differenza fra i due
+  importi. Nelle righe di totale, ore, importo, costo orario e differenza riguardano solo i dipendenti abbinati
+  (costo abbinato: {{ confronto.tot.costo_abbinato|euro }} €).</p>
+  {% else %}
+  <p class="nota">Per il confronto manca il mese {{ c.mese|nome_mese }} {{ c.anno }} in <a href="/mesi">Mesi</a>:
+  caricalo e qui compariranno ore, importi e costo orario.</p>
+  {% endif %}
+</section>
+
+<section class="scheda" id="abbinamenti">
+  <h2>Abbinamento ai lavoratori</h2>
+  <p class="nota">Il nome nel PDF si collega in automatico al lavoratore che ha le stesse parole nel nome (anche in ordine
+  diverso, senza accenti né maiuscole). Se non va bene, scegli a mano: vale per tutti i mesi di quella matricola.
+  «Nessuno» impedisce l'abbinamento.</p>
+  <div class="scorri">
+  <table>
+    <thead><tr><th>Matricola</th><th>Dipendente</th><th>Abbinato a</th><th>Cambia</th></tr></thead>
+    <tbody>
+    {% for r in confronto.righe %}
+      <tr>
+        <td>{{ r.codice }}</td>
+        <td>{{ r.nome }}</td>
+        <td>{% if r.simi %}{{ r.simi }} <span class="origine">{{ r.origine }}</span>{% elif r.origine == 'manuale' %}nessuno <span class="origine">manuale</span>{% else %}–{% endif %}</td>
+        <td>
+          <form method="post" action="/costi/{{ c.id }}/abbina" class="zone-riga">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <input type="hidden" name="codice" value="{{ r.codice }}">
+            <select name="collaboratore" data-autosubmit aria-label="Abbinamento di {{ r.nome }}">
+              <option value="__auto__" {{ 'selected' if r.scelta == '__auto__' }}>Automatico</option>
+              <option value="__nessuno__" {{ 'selected' if r.scelta == '__nessuno__' }}>Nessuno</option>
+              {% for n in confronto.noti %}<option value="{{ n }}" {{ 'selected' if r.scelta == n }}>{{ n }}</option>{% endfor %}
+            </select>
+            <noscript><button>OK</button></noscript>
+          </form>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

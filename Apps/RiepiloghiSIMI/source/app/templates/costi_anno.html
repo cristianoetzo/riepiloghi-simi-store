@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block titolo %}Costo-ricavo {{ anno }}{% endblock %}
+{% block corpo %}
+<p><a href="/costi">← Costo dipendenti</a></p>
+<div class="testata">
+  <div>
+    <h1>Costo-ricavo {{ anno }}</h1>
+    <p class="nota">Costo = G TOTALI GENERALI dei PDF. Importo = ore × tariffe dei mesi caricati in «Mesi». Il confronto riguarda
+    solo i lavoratori abbinati che nel mese hanno sia il costo sia le ore ({{ n_righe }} combinazioni lavoratore-mese).
+    «Importo − costo» è la sola differenza tra i due importi.</p>
+  </div>
+  <div class="azioni">
+    {% for a in anni %}{% if a != anno %}<a class="bottone" href="/costi/anno/{{ a }}">Anno {{ a }}</a>{% endif %}{% endfor %}
+    <a class="bottone" href="/costi/anno/{{ anno }}/esporta.xlsx">Esporta Excel</a>
+  </div>
+</div>
+
+{% if senza_simi or senza_costi %}
+<div class="msg errore" id="copertura">
+  {% if senza_simi %}Costo caricato ma manca il mese in <a href="/mesi">Mesi</a>: {{ senza_simi|join(', ') }}. {% endif %}
+  {% if senza_costi %}Ore caricate ma manca il PDF dei costi: {{ senza_costi|join(', ') }}. {% endif %}
+  Questi mesi non compaiono nel confronto.
+</div>
+{% endif %}
+
+<section class="scheda">
+  <form method="get" action="/costi/anno/{{ anno }}" class="riga">
+    <label>Mostra
+      <select name="scopo" data-autosubmit>
+        <option value="">Tutti i lavoratori abbinati</option>
+        {% if gruppi_scelta %}<optgroup label="Gruppi">
+          {% for g in gruppi_scelta %}<option value="g:{{ g }}" {{ 'selected' if scopo == 'g:' ~ g }}>{{ g }}</option>{% endfor %}
+        </optgroup>{% endif %}
+        <optgroup label="Lavoratori">
+          {% for n in lavoratori_scelta %}<option value="l:{{ n }}" {{ 'selected' if scopo == 'l:' ~ n }}>{{ n }}</option>{% endfor %}
+        </optgroup>
+      </select>
+    </label>
+    <noscript><button class="bottone">Mostra</button></noscript>
+  </form>
+  <p class="nota">La scelta riguarda grafici, totali per mese e tabella dei lavoratori; la tabella dei gruppi li mostra sempre tutti.</p>
+</section>
+
+{% if per_mese %}
+<section class="scheda" id="grafici">
+  <h2>Importo e costo per mese</h2>
+  {{ grafico_importi|safe }}
+  <h2>Importo orario e costo orario</h2>
+  {{ grafico_orari|safe }}
+  <p class="nota">Passa il mouse su barre e punti per vedere i valori. Importo orario = importo ÷ ore; costo orario = costo ÷ ore.</p>
+</section>
+
+<section class="scheda" id="per-mese">
+  <h2>Per mese</h2>
+  <div class="scorri">
+  <table>
+    <thead><tr>
+      <th>Mese</th><th class="n">Lavoratori</th><th class="n">Ore lavorate</th><th class="n">Importo (€)</th>
+      <th class="n">Costo (€)</th><th class="n">Costo orario (€)</th><th class="n">Importo orario (€)</th>
+      <th class="n">Importo − costo (€)</th>{% if mostra_non_confrontato %}<th class="n">Costo non confrontato (€)</th>{% endif %}
+    </tr></thead>
+    <tbody>
+    {% for m in per_mese %}
+      <tr>
+        <td>{{ m.nome }}</td><td class="n">{{ m.lavoratori }}</td><td class="n">{{ m.ore|euro }}</td>
+        <td class="n">{{ m.importo|euro }}</td><td class="n">{{ m.costo|euro }}</td>
+        <td class="n">{% if m.costo_ora is not none %}{{ m.costo_ora|euro }}{% else %}–{% endif %}</td>
+        <td class="n">{% if m.importo_ora is not none %}{{ m.importo_ora|euro }}{% else %}–{% endif %}</td>
+        <td class="n"><strong>{{ m.diff|euro }}</strong></td>
+        {% if mostra_non_confrontato %}<td class="n">{{ m.non_confrontato|euro }}</td>{% endif %}
+      </tr>
+    {% endfor %}
+    </tbody>
+    <tfoot><tr>
+      <td>Anno {{ anno }}</td><td class="n">{{ tot.lavoratori }}</td><td class="n">{{ tot.ore|euro }}</td>
+      <td class="n">{{ tot.importo|euro }}</td><td class="n">{{ tot.costo|euro }}</td>
+      <td class="n">{% if tot.costo_ora is not none %}{{ tot.costo_ora|euro }}{% else %}–{% endif %}</td>
+      <td class="n">{% if tot.importo_ora is not none %}{{ tot.importo_ora|euro }}{% else %}–{% endif %}</td>
+      <td class="n">{{ tot.diff|euro }}</td>
+      {% if mostra_non_confrontato %}<td class="n">{{ per_mese|sum(attribute='non_confrontato')|euro }}</td>{% endif %}
+    </tr></tfoot>
+  </table>
+  </div>
+  {% if mostra_non_confrontato %}
+  <p class="nota">«Costo non confrontato» = costo dei dipendenti del PDF senza un lavoratore abbinato o senza ore nel mese:
+  non entra nel confronto (puoi correggere gli abbinamenti dalla pagina del mese dei costi).</p>
+  {% endif %}
+</section>
+
+<section class="scheda" id="per-lavoratore">
+  <h2>Per lavoratore</h2>
+  <div class="scorri">
+  <table>
+    <thead><tr>
+      <th>Lavoratore</th><th class="n">Mesi</th><th class="n">Ore lavorate</th><th class="n">Importo (€)</th>
+      <th class="n">Costo (€)</th><th class="n">Costo orario (€)</th><th class="n">Importo orario (€)</th>
+      <th class="n">Importo − costo (€)</th>
+    </tr></thead>
+    <tbody>
+    {% for l in per_lavoratore %}
+      <tr>
+        <td><a href="/lavoratore?nome={{ l.lavoratore|urlencode }}">{{ l.lavoratore }}</a></td>
+        <td class="n">{{ l.mesi }}</td><td class="n">{{ l.ore|euro }}</td><td class="n">{{ l.importo|euro }}</td>
+        <td class="n">{{ l.costo|euro }}</td>
+        <td class="n">{% if l.costo_ora is not none %}{{ l.costo_ora|euro }}{% else %}–{% endif %}</td>
+        <td class="n">{% if l.importo_ora is not none %}{{ l.importo_ora|euro }}{% else %}–{% endif %}</td>
+        <td class="n"><strong>{{ l.diff|euro }}</strong></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section class="scheda" id="per-gruppo">
+  <h2>Per gruppo</h2>
+  {% if per_gruppo %}
+  <div class="scorri">
+  <table>
+    <thead><tr>
+      <th>Gruppo</th><th class="n">Lavoratori</th><th class="n">Mesi</th><th class="n">Ore lavorate</th>
+      <th class="n">Importo (€)</th><th class="n">Costo (€)</th><th class="n">Costo orario (€)</th>
+      <th class="n">Importo orario (€)</th><th class="n">Importo − costo (€)</th>
+    </tr></thead>
+    <tbody>
+    {% for g in per_gruppo %}
+      <tr>
+        <td>{{ g.gruppo }}</td><td class="n">{{ g.lavoratori }}</td><td class="n">{{ g.mesi }}</td>
+        <td class="n">{{ g.ore|euro }}</td><td class="n">{{ g.importo|euro }}</td><td class="n">{{ g.costo|euro }}</td>
+        <td class="n">{% if g.costo_ora is not none %}{{ g.costo_ora|euro }}{% else %}–{% endif %}</td>
+        <td class="n">{% if g.importo_ora is not none %}{{ g.importo_ora|euro }}{% else %}–{% endif %}</td>
+        <td class="n"><strong>{{ g.diff|euro }}</strong></td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="nota">Un lavoratore in più gruppi compare in ciascuno, quindi i gruppi non si sommano tra loro.</p>
+  {% else %}
+  <p>Nessun gruppo con dati in questo anno. <a href="/gruppi">Gestisci i gruppi</a>.</p>
+  {% endif %}
+</section>
+{% else %}
+<section class="scheda">
+  <p>Nessun confronto possibile: servono lavoratori abbinati che abbiano, nello stesso mese, il costo (PDF) e le ore (Mesi).</p>
+</section>
+{% endif %}
+{% endblock %}
