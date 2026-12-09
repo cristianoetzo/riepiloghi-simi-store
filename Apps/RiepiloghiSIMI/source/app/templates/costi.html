@@ -19,16 +19,6 @@
   non viene importato nulla. Servono PDF con testo selezionabile (non scansioni).</p>
 </section>
 
-{% if anni %}
-<section class="scheda">
-  <h2>Costo-ricavo annuale</h2>
-  <div class="azioni">
-    {% for a in anni %}<a class="bottone" href="/costi/anno/{{ a }}">Anno {{ a }}</a>{% endfor %}
-  </div>
-  <p class="nota">Confronta costo del personale (PDF) e importi (ore × tariffe), con grafici e totali per mese, lavoratore e gruppo.</p>
-</section>
-{% endif %}
-
 <section class="scheda">
   {% if mesi %}
   <div class="scorri">

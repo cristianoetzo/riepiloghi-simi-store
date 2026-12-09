@@ -4,14 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titolo %}Riepilogo ore{% endblock %} · Riepilogo ore e trasferte</title>
-  {% if logo %}<link rel="icon" type="image/png" href="/logo?v={{ logo }}">{% endif %}
   <link rel="stylesheet" href="/static/style.css">
   <script src="/static/app.js" defer></script>
 </head>
 <body>
 {% if utente %}
 <header class="barra">
-  <a class="logo" href="/mesi">{% if logo %}<img class="logo-img" src="/logo?v={{ logo }}" alt="Logo aziendale">{% endif %}<span>Riepilogo ore e trasferte</span></a>
+  <a class="logo" href="/mesi">Riepilogo ore e trasferte</a>
   <nav>
     <a href="/mesi">Mesi</a>
     <a href="/lavoratori">Lavoratori</a>

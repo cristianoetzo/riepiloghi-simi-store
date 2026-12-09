@@ -23,30 +23,4 @@
     </fieldset>
   </form>
 </section>
-
-<h1>Logo aziendale</h1>
-<section class="scheda stretta" id="logo-aziendale">
-  {% if logo %}
-  <p><img class="logo-anteprima" src="/logo?v={{ logo }}" alt="Logo aziendale attuale"></p>
-  {% else %}
-  <p class="nota">Nessun logo caricato.</p>
-  {% endif %}
-  <form method="post" action="/impostazioni/logo" enctype="multipart/form-data" class="colonna">
-    <input type="hidden" name="csrf" value="{{ csrf }}">
-    <label>Immagine (PNG, JPEG o WEBP, max 2 MB)
-      <input type="file" name="file" accept="image/png,image/jpeg,image/webp" required>
-    </label>
-    <button class="primario">{{ 'Sostituisci il logo' if logo else 'Carica il logo' }}</button>
-  </form>
-  {% if logo %}
-  <form method="post" action="/impostazioni/logo/elimina" class="inline"
-        data-conferma="Rimuovere il logo?">
-    <input type="hidden" name="csrf" value="{{ csrf }}">
-    <button class="bottone">Rimuovi il logo</button>
-  </form>
-  {% endif %}
-  <p class="nota">Compare nella barra in alto (su fondo bianco, quindi va bene anche con testo scuro), nella
-  pagina di accesso e come icona della scheda del browser. Viene ridimensionato (al massimo 800 × 300 px) e
-  salvato come PNG, senza metadati. Meglio un logo orizzontale con sfondo trasparente.</p>
-</section>
 {% endblock %}

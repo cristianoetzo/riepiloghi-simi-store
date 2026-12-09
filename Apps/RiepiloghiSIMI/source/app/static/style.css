@@ -45,19 +45,3 @@ td.azioni form { margin-right:.5rem; }
 td.elenco { white-space:normal; color:var(--muto); }
 .origine { color:var(--muto); font-size:.8rem; margin-left:.4rem; }
 .zone-riga { display:flex; gap:.5rem; align-items:center; }
-.barra .logo { display:flex; align-items:center; gap:.6rem; font-weight:600; }
-.logo-img { height:34px; width:auto; max-width:180px; object-fit:contain; background:#fff; border-radius:6px; padding:3px 8px; }
-.logo-login { display:block; max-height:90px; max-width:100%; margin:0 auto 1rem; }
-.logo-anteprima { max-height:90px; max-width:100%; background:#fff; border:1px solid var(--bordo); border-radius:6px; padding:8px; }
-.centrata { margin-left:auto; margin-right:auto; margin-top:6vh; }
-.grafico { width:100%; height:auto; max-width:900px; display:block; }
-.g-griglia { stroke:#d9dfe6; stroke-width:1; }
-.g-zero { stroke:#5f6b7a; stroke-width:1.5; }
-.g-asse, .g-etichetta, .g-legenda { font-size:11px; fill:#5f6b7a; }
-.g-importo { fill:#1f5fbf; stroke:none; }
-.g-costo { fill:#c2410c; stroke:none; }
-.g-linea { fill:none; stroke-width:2.5; }
-.g-linea.g-importo { stroke:#1f5fbf; }
-.g-linea.g-costo { stroke:#c2410c; }
-.g-punto { stroke:#fff; stroke-width:1; }
-.g-barra:hover, .g-punto:hover { opacity:.8; }

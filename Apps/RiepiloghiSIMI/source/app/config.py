@@ -6,13 +6,8 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 
 
-def data_dir_path() -> Path:
-    """Cartella dei dati, senza crearla."""
-    return Path(os.environ.get("RIEPILOGHI_DATA", BASE_DIR / "data"))
-
-
 def data_dir() -> Path:
-    d = data_dir_path()
+    d = Path(os.environ.get("RIEPILOGHI_DATA", BASE_DIR / "data"))
     d.mkdir(parents=True, exist_ok=True)
     return d
 

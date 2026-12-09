@@ -134,18 +134,6 @@ class CostoDipendente(Base):
     mese_rel: Mapped["CostoMese"] = relationship(back_populates="voci")
 
 
-class AbbinamentoCosto(Base):
-    """Collegamento manuale tra la matricola del PDF dei costi e un lavoratore dell'export.
-
-    `collaboratore` vuoto = «nessun abbinamento» forzato (es. un omonimo da non collegare).
-    Senza riga vale l'abbinamento automatico per nome.
-    """
-    __tablename__ = "costi_abbinamenti"
-    id: Mapped[int] = mapped_column(primary_key=True)
-    codice: Mapped[str] = mapped_column(String(30), unique=True)
-    collaboratore: Mapped[str] = mapped_column(String(200), default="")
-
-
 class SceltaTrasferta(Base):
     """Tariffa scelta a mano per una singola trasferta (collaboratore, giorno, città)."""
     __tablename__ = "scelte_trasferta"

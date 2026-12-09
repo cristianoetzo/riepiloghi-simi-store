@@ -1,6 +1,5 @@
 import io
 import re
-import time
 
 import openpyxl
 import pytest
@@ -35,7 +34,7 @@ OTTOBRE = csv(
 @pytest.fixture()
 def app(tmp_path):
     a = create_app(db_url=f"sqlite:///{tmp_path/'t.db'}", secret="x" * 40, https=False,
-                   seed_zone=False, data_dir=tmp_path / "dati")
+                   seed_zone=False)
     with a.state.Session() as db:
         db.add(Utente(username="admin", password_hash=hash_password(PASSWORD), is_admin=True))
         db.add(Utente(username="mario", password_hash=hash_password(PASSWORD), is_admin=False))
@@ -507,7 +506,6 @@ def test_database_con_vecchia_colonna_area(tmp_path):
     eng = crea_session_factory(url, seed_zone=False).kw["bind"]
     with eng.begin() as conn:
         conn.exec_driver_sql("ALTER TABLE righe ADD COLUMN area VARCHAR(200) NOT NULL DEFAULT ''")
-        conn.exec_driver_sql("DROP TABLE alembic_version")         # database «di prima delle migrazioni»
     eng.dispose()
     a = create_app(db_url=url, secret="x" * 40, https=False, seed_zone=False)
     with a.state.Session() as db:
@@ -1056,7 +1054,6 @@ def test_database_senza_colonna_tipologia_attivita(tmp_path):
     eng = crea_session_factory(url, seed_zone=False).kw["bind"]
     with eng.begin() as conn:
         conn.exec_driver_sql("ALTER TABLE righe DROP COLUMN tipologia_attivita")
-        conn.exec_driver_sql("DROP TABLE alembic_version")         # database «di prima delle migrazioni»
     assert "tipologia_attivita" not in {c["name"] for c in inspect(eng).get_columns("righe")}
     eng.dispose()
     eng2 = crea_session_factory(url, seed_zone=False).kw["bind"]          # riapertura = migrazione
@@ -1153,8 +1150,8 @@ def test_carica_pdf_e_mostra_solo_il_totale(app):
     assert resp.status_code == 303 and resp.headers["location"] == "/costi/1"
     html = c.get("/costi/1").text
     voci = righe_tabella(html, "costi-dipendenti")
-    assert voci["117"][:2] == ["ROSSI MARIO", "3.027,04"] and voci["1779"][:2] == ["BIANCHI ANNA", "2.640,75"]
-    assert voci["1743"][:2] == ["VERDI LUCA", "750,00"]
+    assert voci["117"] == ["ROSSI MARIO", "3.027,04"] and voci["1779"] == ["BIANCHI ANNA", "2.640,75"]
+    assert voci["1743"] == ["VERDI LUCA", "750,00"]
     assert "Luglio 2026" in html and "NT TEST SRL" in html and "Totale (3 dipendenti)" in html
     assert "6.417,79" in html                                    # 3.027,04 + 2.640,75 + 750,00
     # nessun'altra cifra del PDF è stata salvata o mostrata
@@ -1175,7 +1172,7 @@ def test_dipendente_su_piu_pagine_e_importi_negativi(app):
                      dict(codice="10", nome="GIALLI PIA", dare="12,34-")])
     assert carica_pdf(c, pdf).headers["location"] == "/costi/1"
     voci = righe_tabella(c.get("/costi/1").text, "costi-dipendenti")
-    assert voci["9"][:2] == ["NERI SARA", "1.000,50"] and voci["10"][:2] == ["GIALLI PIA", "-12,34"]
+    assert voci["9"] == ["NERI SARA", "1.000,50"] and voci["10"] == ["GIALLI PIA", "-12,34"]
 
 
 def test_pdf_non_validi(app):
@@ -1281,398 +1278,3 @@ def test_elimina_costi(app):
     assert c.get("/costi/1").status_code == 404
     with app.state.Session() as db:
         assert db.connection().exec_driver_sql("SELECT COUNT(*) FROM costi_dipendenti").scalar() == 0
-
-
-# -------------------------------------- costi abbinati ai lavoratori (ore e importi)
-SIMI_LUGLIO = csv(
-    r("2026-07-01", "Rossi Mario", "Cagliari", "09:00", "17:00"),
-    r("2026-07-02", "Rossi Mario", "Cagliari", "09:00", "17:00"),
-    r("2026-07-01", "Bianchi Anna", "Cagliari", "09:00", "17:00"),
-    r("2026-07-01", "Neri Sara", "Cagliari", "09:00", "13:00"),
-)
-
-
-def prepara_costi(adm, simi=SIMI_LUGLIO):
-    carica(adm, simi)
-    carica_pdf(adm, pdf_costi(DIP))
-    return adm
-
-
-def test_abbinamento_per_nome():
-    from app.costi import abbina, chiave_nome
-    assert chiave_nome("RODA CHIARA") == chiave_nome("Chiara Roda") == chiave_nome(" chiara  RODA ")
-    assert chiave_nome("D'Angelo Èva") == chiave_nome("eva d angelo")
-    voci = [("1", "RODA CHIARA"), ("2", "ROSSI MARIO"), ("3", "BIANCHI ANNA"), ("4", "VERDI LUCA")]
-    noti = ["Chiara Roda", "Rossi Mario", "Mario Rossi", "Bianchi Anna"]
-    assert abbina(voci, noti, {}) == {"1": "Chiara Roda", "2": None, "3": "Bianchi Anna", "4": None}  # 2: ambiguo
-    # il manuale ha la precedenza; vuoto = nessun abbinamento anche se quello automatico c'è
-    assert abbina(voci, noti, {"2": "Mario Rossi", "3": ""}) == {
-        "1": "Chiara Roda", "2": "Mario Rossi", "3": None, "4": None}
-
-
-def test_confronto_costo_ore_importi(app):
-    c = prepara_costi(accedi(app))
-    html = c.get("/costi/1").text
-    r_ = righe_tabella(html, "costi-dipendenti")
-    # costo, lavoratore, ore, importo, costo orario, importo - costo
-    assert r_["117"] == ["ROSSI MARIO", "3.027,04", "Rossi Mario", "16,00", "360,00", "189,19", "-2.667,04"]
-    assert r_["1779"] == ["BIANCHI ANNA", "2.640,75", "Bianchi Anna", "8,00", "180,00", "330,09", "-2.460,75"]
-    assert r_["1743"] == ["VERDI LUCA", "750,00", "–", "–", "–", "–", "–"]          # nessun lavoratore abbinato
-    assert r_[""] == ["Totale (3 dipendenti)", "6.417,79", "2 abbinati", "24,00", "540,00", "236,16", "-5.127,79"]
-    assert 'href="/lavoratore?nome=Rossi%20Mario"' in html and "manca il mese" not in html
-    assert righe_tabella(html, "abbinamenti")["117"][:2] == ["ROSSI MARIO", "Rossi Mario automatico"]
-    assert '<option value="Neri Sara"' in html and '<option value="__nessuno__"' in html
-
-
-def test_costi_senza_il_mese_dei_lavoratori(app):
-    c = accedi(app)
-    carica(c, SIMI_LUGLIO)
-    carica_pdf(c, pdf_costi(DIP, mese=8))                  # agosto: nessun mese SIMI
-    html = c.get("/costi/1").text
-    assert "manca il mese Agosto 2026" in html
-    r_ = righe_tabella(html, "costi-dipendenti")
-    assert r_["117"] == ["ROSSI MARIO", "3.027,04", "Rossi Mario", "–", "–", "–", "–"]   # abbinato, ma senza ore
-
-
-def test_abbinamento_manuale(app):
-    c = prepara_costi(accedi(app))
-    t = token(c, "/costi/1")
-    # VERDI LUCA -> Neri Sara (4 h, 90 €)
-    assert c.post("/costi/1/abbina", data={"csrf": t, "codice": "1743", "collaboratore": "Neri Sara"}).status_code == 303
-    html = c.get("/costi/1").text
-    assert righe_tabella(html, "costi-dipendenti")["1743"] == ["VERDI LUCA", "750,00", "Neri Sara", "4,00", "90,00", "187,50", "-660,00"]
-    assert "manuale" in html and "3 abbinati" in html
-    # «Nessuno» blocca l'abbinamento automatico
-    c.post("/costi/1/abbina", data={"csrf": t, "codice": "117", "collaboratore": "__nessuno__"})
-    html = c.get("/costi/1").text
-    assert righe_tabella(html, "costi-dipendenti")["117"][2:] == ["–", "–", "–", "–", "–"]
-    assert "nessuno" in righe_tabella(html, "abbinamenti")["117"][1]
-    # «Automatico» ripristina
-    c.post("/costi/1/abbina", data={"csrf": t, "codice": "117", "collaboratore": "__auto__"})
-    c.post("/costi/1/abbina", data={"csrf": t, "codice": "1743", "collaboratore": "__auto__"})
-    r_ = righe_tabella(c.get("/costi/1").text, "costi-dipendenti")
-    assert r_["117"][2] == "Rossi Mario" and r_["1743"][2] == "–"
-    # il manuale vale anche negli altri mesi della stessa matricola
-    c.post("/costi/1/abbina", data={"csrf": t, "codice": "1743", "collaboratore": "Neri Sara"})
-    carica_pdf(c, pdf_costi(DIP, mese=8))
-    assert righe_tabella(c.get("/costi/2").text, "costi-dipendenti")["1743"][2] == "Neri Sara"
-
-
-def test_abbinamento_ordine_diverso_e_validazioni(app):
-    c = accedi(app)
-    carica(c, csv(r("2026-07-01", "Chiara Roda", "Cagliari", "09:00", "17:00")))
-    carica_pdf(c, pdf_costi([dict(codice="968", nome="RODA CHIARA", dare="1.600,00")]))
-    assert righe_tabella(c.get("/costi/1").text, "costi-dipendenti")["968"][2:] == ["Chiara Roda", "8,00", "180,00", "200,00", "-1.420,00"]
-    t = token(c, "/costi/1")
-    assert c.post("/costi/1/abbina", data={"csrf": t, "codice": "999", "collaboratore": "Chiara Roda"}).status_code == 400
-    assert c.post("/costi/1/abbina", data={"csrf": t, "codice": "968", "collaboratore": "Sconosciuto"}).status_code == 400
-    assert c.post("/costi/1/abbina", data={"codice": "968", "collaboratore": "Chiara Roda"}).status_code == 403
-    assert c.post("/costi/9/abbina", data={"csrf": t, "codice": "968", "collaboratore": "Chiara Roda"}).status_code == 404
-
-
-def test_costo_nella_scheda_del_lavoratore(app):
-    adm = prepara_costi(accedi(app))
-    carica_pdf(adm, pdf_costi(DIP, mese=8))               # agosto: costo ma nessuna ora SIMI
-    html = adm.get("/lavoratore", params={"nome": "Rossi Mario"}).text
-    costo = righe_tabella(html, "costo-lavoratore")
-    assert costo["Agosto 2026"] == ["3.027,04", "–", "–", "–", "–"]
-    assert costo["Luglio 2026"] == ["3.027,04", "16,00", "189,19", "360,00", "-2.667,04"]
-    assert html.index("Agosto 2026") < html.index("Luglio 2026")                # più recente per primo
-    # un lavoratore senza costo abbinato non ha la sezione
-    assert "costo-lavoratore" not in adm.get("/lavoratore", params={"nome": "Neri Sara"}).text
-    # gli utenti semplici non vedono né il costo né il collegamento
-    c = accedi(app, "mario")
-    for url in (("/lavoratore", {"nome": "Rossi Mario"}), ("/lavoratori", {}), ("/mesi", {})):
-        h = c.get(url[0], params=url[1]).text
-        for x in ("Costo del lavoro", "3.027,04", "189,19", "costo-lavoratore", "G TOTALI"):
-            assert x not in h, (url, x)
-
-
-def test_esporta_costi_con_confronto(app):
-    c = prepara_costi(accedi(app))
-    wb = openpyxl.load_workbook(io.BytesIO(c.get("/costi/1/esporta.xlsx").content))
-    assert wb.sheetnames == ["Costo dipendenti", "Confronto con ore"]
-    intest = [x.value for x in wb["Confronto con ore"][1]]
-    righe_x = {row[0]: dict(zip(intest, row)) for row in wb["Confronto con ore"].iter_rows(min_row=2, values_only=True)}
-    assert righe_x["117"]["Lavoratore"] == "Rossi Mario" and righe_x["117"]["Ore lavorate"] == 16
-    assert righe_x["117"]["Costo orario"] == 189.19 and righe_x["117"]["Importo - costo"] == -2667.04
-    assert righe_x["1743"]["Lavoratore"] in ("", None) and righe_x["1743"]["Ore lavorate"] in (None, "")
-
-
-# ------------------------------------------------------------------ logo aziendale
-def immagine(formato="PNG", dim=(1200, 400), colore=(200, 30, 30, 255), **salva):
-    from PIL import Image
-    buf = io.BytesIO()
-    img = Image.new("RGBA" if formato != "JPEG" else "RGB", dim, colore if formato != "JPEG" else colore[:3])
-    img.save(buf, formato, **salva)
-    return buf.getvalue()
-
-
-def carica_logo(c, contenuto, nome="logo.png", tipo="image/png", csrf=True):
-    dati = {"csrf": token(c, "/impostazioni")} if csrf else {}
-    return c.post("/impostazioni/logo", data=dati, files={"file": (nome, contenuto, tipo)})
-
-
-def test_senza_logo(app):
-    c = accedi(app)
-    assert c.get("/logo").status_code == 404
-    assert 'class="logo-img"' not in c.get("/mesi").text and 'rel="icon"' not in c.get("/mesi").text
-    assert "logo-login" not in client(app).get("/login").text
-    assert "Nessun logo caricato" in c.get("/impostazioni").text
-
-
-def test_carica_logo_e_viene_mostrato_ovunque(app):
-    from PIL import Image
-    c = accedi(app)
-    assert carica_logo(c, immagine()).status_code == 303
-    r_ = c.get("/logo")
-    assert r_.status_code == 200 and r_.headers["content-type"] == "image/png"
-    assert r_.content.startswith(b"\x89PNG") and "max-age" in r_.headers["cache-control"]
-    img = Image.open(io.BytesIO(r_.content))
-    assert img.format == "PNG" and img.size[0] <= 800 and img.size[1] <= 300 and img.size == (800, 267)
-    pagina = c.get("/mesi").text
-    versione = re.search(r'src="/logo\?v=(\d+)"', pagina)
-    assert versione and 'rel="icon"' in pagina and "Logo aggiornato" in pagina
-    assert c.get("/mesi").headers["cache-control"] == "no-store"             # le pagine restano non in cache
-    assert "logo-login" in client(app).get("/login").text                    # visibile anche senza accesso
-    assert client(app).get("/logo").status_code == 200
-    assert 'class="logo-img"' in accedi(app, "mario").get("/mesi").text       # e agli utenti semplici
-    assert "logo-anteprima" in c.get("/impostazioni").text
-    # sostituzione: la versione cambia e non restano file temporanei
-    time.sleep(0.01)
-    carica_logo(c, immagine(dim=(100, 100)))
-    assert re.search(r'src="/logo\?v=(\d+)"', c.get("/mesi").text).group(1) != versione.group(1)
-    assert Image.open(io.BytesIO(c.get("/logo").content)).size == (100, 100)
-    assert not list((app.state.data_dir).glob("*.tmp"))
-
-
-def test_logo_metadati_tolti_e_altri_formati(app):
-    from PIL import Image, PngImagePlugin
-    c = accedi(app)
-    meta = PngImagePlugin.PngInfo()
-    meta.add_text("Comment", "segreto-da-non-conservare")
-    carica_logo(c, immagine(pnginfo=meta))
-    assert b"segreto-da-non-conservare" not in c.get("/logo").content
-    # JPEG (con EXIF) e WEBP diventano PNG
-    from PIL import Image as _I
-    exif = _I.Exif(); exif[270] = "descrizione-segreta"
-    carica_logo(c, immagine("JPEG", exif=exif), "logo.jpg", "image/jpeg")
-    assert c.get("/logo").content.startswith(b"\x89PNG") and b"descrizione-segreta" not in c.get("/logo").content
-    carica_logo(c, immagine("WEBP"), "logo.webp", "image/webp")
-    assert Image.open(io.BytesIO(c.get("/logo").content)).format == "PNG"
-
-
-def test_logo_non_validi(app):
-    c = accedi(app)
-    from PIL import Image
-    animata = io.BytesIO()
-    Image.new("RGBA", (20, 20), (255, 0, 0, 255)).save(
-        animata, "PNG", save_all=True, append_images=[Image.new("RGBA", (20, 20), (0, 255, 0, 255))])
-    casi = [
-        (b"", "Seleziona un'immagine"),
-        (b"non e un'immagine", "non è un'immagine valida"),
-        (immagine("PNG")[:60], "non è un'immagine valida"),                      # PNG troncato
-        (b'<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"/>', "non è un'immagine valida"),
-        (immagine("GIF", dim=(10, 10)), "Formato non supportato"),
-        (immagine("PNG", dim=(5000, 5000)), "troppi pixel"),
-        (animata.getvalue(), "animate"),
-        (immagine("PNG") + b"0" * (3 * 1024 * 1024), "troppo grande"),
-    ]
-    import html as _html
-    for contenuto, atteso in casi:
-        carica_logo(c, contenuto)
-        assert atteso in _html.unescape(c.get("/impostazioni").text), atteso      # Jinja scrive «'» come &#39;
-    assert c.get("/logo").status_code == 404                                       # nessuno è stato salvato
-    # modulo senza file: pagina di errore leggibile, non JSON
-    r_ = c.post("/impostazioni/logo", data={"csrf": token(c, "/impostazioni")})
-    assert r_.status_code == 400 and "Richiesta non valida" in r_.text and r_.headers["content-type"].startswith("text/html")
-
-
-def test_logo_permessi_csrf_e_rimozione(app):
-    adm = accedi(app)
-    carica_logo(adm, immagine())
-    c = accedi(app, "mario")
-    t = token(c, "/mesi")
-    assert c.post("/impostazioni/logo", data={"csrf": t},
-                  files={"file": ("l.png", immagine(), "image/png")}).status_code == 403
-    assert c.post("/impostazioni/logo/elimina", data={"csrf": t}).status_code == 403
-    assert carica_logo(adm, immagine(), csrf=False).status_code == 403
-    assert adm.post("/impostazioni/logo/elimina", data={"csrf": "falso"}).status_code == 403
-    assert adm.get("/logo").status_code == 200                                     # nulla è cambiato
-    assert adm.post("/impostazioni/logo/elimina", data={"csrf": token(adm, "/impostazioni")}).status_code == 303
-    assert adm.get("/logo").status_code == 404 and 'class="logo-img"' not in adm.get("/mesi").text
-    assert adm.post("/impostazioni/logo/elimina", data={"csrf": token(adm, "/impostazioni")}).status_code == 303   # idempotente
-
-
-# ------------------------------------------------ grafici e costo-ricavo annuale
-def test_grafici_svg():
-    import xml.etree.ElementTree as ET
-    from app import grafici
-    assert grafici.asse(0, 12345) == (0.0, 12500.0, [0.0, 2500.0, 5000.0, 7500.0, 10000.0, 12500.0])
-    basso, alto, tacche = grafici.asse(-300, 1000)
-    assert basso <= -300 and alto >= 1000 and 0 in tacche
-    assert grafici.asse(0, 0)[1] == 1.0                                      # tutto a zero: scala valida
-    et = ["Gen", "Feb", "Mar"]
-    serie = [dict(nome="Importo", classe="g-importo", valori=[100.0, None, 50.0]),
-             dict(nome="Costo", classe="g-costo", valori=[80.0, 60.0, -20.0])]
-    svg = grafici.barre(et, serie, "Prova", " €")
-    ET.fromstring(svg)                                                       # XML ben formato
-    assert svg.count("<title>") == 1 + 5 and svg.count("</svg>") == 1        # titolo + 5 barre (la 2ª dell'importo manca)
-    assert "style=" not in svg and "<script" not in svg
-    assert "Feb – Costo: 60,00 €" in svg and "Gen – Importo: 100,00 €" in svg
-    assert grafici.barre(et, [dict(nome="x", classe="g-importo", valori=[None] * 3)], "vuoto") == ""
-    # il testo viene sempre escapato
-    pericoloso = grafici.barre(["<b>"], [dict(nome="<script>x</script>", classe='a"b', valori=[1.0])], '"><script>')
-    ET.fromstring(pericoloso)
-    assert "<script>" not in pericoloso and "&lt;script&gt;" in pericoloso
-    # le linee si interrompono dove manca il dato
-    linee = grafici.linee(et + ["Apr"], [dict(nome="Costo", classe="g-costo", valori=[1.0, 2.0, None, 3.0])], "Linee")
-    ET.fromstring(linee)
-    assert linee.count("<polyline") == 1 and linee.count("<circle") == 3        # un tratto da 2 punti + punto isolato
-    # i valori negativi stanno sotto lo zero
-    zero_y = float(re.search(r'<line class="g-zero"[^>]* y1="([\d.]+)"', svg).group(1))
-    neg = re.search(r'<rect class="g-barra g-costo" x="[\d.]+" y="([\d.]+)"[^>]*><title>Mar', svg)
-    assert abs(float(neg.group(1)) - zero_y) < 0.2                          # parte dalla linea dello zero e scende
-
-
-def test_calcoli_costo_ricavo():
-    from app import redditivita as rd
-    assert rd.metriche(100.0, 0.0, 50.0)["costo_ora"] is None and rd.metriche(100.0, 0.0, 50.0)["diff"] == -50.0
-    m = rd.metriche(300.0, 12.0, 120.0)
-    assert (m["costo_ora"], m["importo_ora"], m["diff"]) == (25.0, 10.0, -180.0)
-    righe = [dict(mese=2, lavoratore="B", costo=100.0, ore=10.0, importo=50.0),
-             dict(mese=1, lavoratore="A", costo=200.0, ore=20.0, importo=300.0),
-             dict(mese=2, lavoratore="A", costo=200.0, ore=20.0, importo=300.0)]
-    gruppi = {"G1": {"A"}, "G2": {"A", "B", "C"}, "Vuoto": {"Z"}}
-    assert [x["mese"] for x in rd.per_mese(righe)] == [1, 2]                    # in ordine di calendario
-    assert rd.per_mese(righe, {2: 7.0})[1]["non_confrontato"] == 7.0
-    assert [x["lavoratore"] for x in rd.per_lavoratore(righe)] == ["A", "B"]
-    assert [x["gruppo"] for x in rd.per_gruppo(righe, gruppi)] == ["G1", "G2"]  # il gruppo senza dati non compare
-    assert rd.totale(righe)["lavoratori"] == 2 and rd.totale(righe)["costo"] == 500.0
-    assert rd.scopo_valido("g:G1", righe, gruppi) == "g:G1" and rd.scopo_valido("l:A", righe, gruppi) == "l:A"
-    assert rd.scopo_valido("l:Nessuno", righe, gruppi) == "" and rd.scopo_valido("x", righe, gruppi) == ""
-    assert len(rd.filtra(righe, "l:A", gruppi)) == 2 and len(rd.filtra(righe, "g:G2", gruppi)) == 3
-    s = rd.serie_mensili(rd.per_mese(righe), "costo")
-    assert len(s) == 12 and s[0] == 200.0 and s[1] == 300.0 and s[2:] == [None] * 10
-
-
-SIMI_AGOSTO = csv(
-    r("2026-08-03", "Rossi Mario", "Cagliari", "09:00", "17:00"),
-    r("2026-08-04", "Rossi Mario", "Cagliari", "09:00", "17:00"),
-    r("2026-08-05", "Rossi Mario", "Cagliari", "09:00", "17:00"),
-    r("2026-08-03", "Bianchi Anna", "Cagliari", "09:00", "17:00"),
-)
-DIP_AGOSTO = [dict(codice="117", nome="ROSSI MARIO", dare="3.100,00"),
-              dict(codice="1779", nome="BIANCHI ANNA", dare="2.700,00"),
-              dict(codice="1743", nome="VERDI LUCA", dare="800,00")]
-
-
-def prepara_anno(adm):
-    """Luglio e agosto 2026: ore (Mesi) e costi (PDF) per Rossi e Bianchi; Verdi non ha ore né abbinamento."""
-    carica(adm, SIMI_LUGLIO)
-    carica(adm, SIMI_AGOSTO)
-    carica_pdf(adm, pdf_costi(DIP))
-    carica_pdf(adm, pdf_costi(DIP_AGOSTO, mese=8))
-    return adm
-
-
-def test_costo_ricavo_annuale(app):
-    c = prepara_anno(accedi(app))
-    crea_gruppo(c, "Team A", ["Rossi Mario"])
-    crea_gruppo(c, "Team B", ["Rossi Mario", "Bianchi Anna", "Neri Sara"])
-    html = c.get("/costi/anno/2026").text
-    mesi = righe_tabella(html, "per-mese")
-    # lavoratori, ore, importo, costo, costo orario, importo orario, importo − costo, costo non confrontato
-    assert mesi["Luglio"] == ["2", "24,00", "540,00", "5.667,79", "236,16", "22,50", "-5.127,79", "750,00"]
-    assert mesi["Agosto"] == ["2", "32,00", "720,00", "5.800,00", "181,25", "22,50", "-5.080,00", "800,00"]
-    assert mesi["Anno 2026"] == ["2", "56,00", "1.260,00", "11.467,79", "204,78", "22,50", "-10.207,79", "1.550,00"]
-    lav = righe_tabella(html, "per-lavoratore")
-    assert lav["Rossi Mario"] == ["2", "40,00", "900,00", "6.127,04", "153,18", "22,50", "-5.227,04"]
-    assert lav["Bianchi Anna"] == ["2", "16,00", "360,00", "5.340,75", "333,80", "22,50", "-4.980,75"]
-    assert "Verdi Luca" not in lav and "Neri Sara" not in lav                       # senza abbinamento o senza costo
-    gr = righe_tabella(html, "per-gruppo")
-    assert gr["Team A"] == ["1", "2", "40,00", "900,00", "6.127,04", "153,18", "22,50", "-5.227,04"]
-    assert gr["Team B"] == ["2", "2", "56,00", "1.260,00", "11.467,79", "204,78", "22,50", "-10.207,79"]
-    # grafici: barre solo per i mesi con dati (2 mesi x 2 serie) e 4 punti nel grafico degli orari
-    sez = re.search(r'id="grafici".*?</section>', html, re.S).group(0)
-    assert sez.count("</svg>") == 2 and "Lug – Importo: 540,00 €" in sez and "Ago – Costo: 5.800,00 €" in sez
-    assert len(re.findall(r"<rect[^>]*><title>", sez)) == 4 and sez.count('<circle class="g-punto') == 4
-    assert "Lug – Costo orario: 236,16 €/h" in sez and "style=" not in sez and "<script" not in sez
-    assert "copertura" not in html                                               # nessun avviso: tutto coperto
-
-
-def test_costo_ricavo_per_gruppo_o_lavoratore(app):
-    c = prepara_anno(accedi(app))
-    crea_gruppo(c, "Team A", ["Rossi Mario"])
-    html = c.get("/costi/anno/2026", params={"scopo": "l:Rossi Mario"}).text
-    mesi = righe_tabella(html, "per-mese")
-    assert mesi["Luglio"] == ["1", "16,00", "360,00", "3.027,04", "189,19", "22,50", "-2.667,04"]   # senza «non confrontato»
-    assert mesi["Agosto"] == ["1", "24,00", "540,00", "3.100,00", "129,17", "22,50", "-2.560,00"]
-    assert list(righe_tabella(html, "per-lavoratore")) == ["Rossi Mario"]
-    assert '<option value="l:Rossi Mario" selected>' in html and "Costo non confrontato" not in html
-    assert righe_tabella(html, "per-gruppo")["Team A"][0] == "1"                   # i gruppi si vedono sempre
-    gruppo = c.get("/costi/anno/2026", params={"scopo": "g:Team A"}).text
-    assert righe_tabella(gruppo, "per-mese")["Anno 2026"][1:4] == ["40,00", "900,00", "6.127,04"]
-    assert '<option value="g:Team A" selected>' in gruppo
-    # scelta non valida: si torna a «tutti»
-    for scopo in ("l:Nessuno", "g:Nessuno", "x", "g:" + "a" * 400):
-        h = c.get("/costi/anno/2026", params={"scopo": scopo}).text
-        assert righe_tabella(h, "per-mese")["Anno 2026"][0] == "2", scopo
-
-
-def test_costo_ricavo_mesi_mancanti(app):
-    c = prepara_anno(accedi(app))
-    carica_pdf(c, pdf_costi(DIP, mese=9))                                # costi di settembre, ma nessun mese SIMI
-    carica(c, csv(r("2026-10-01", "Rossi Mario", "Cagliari", "09:00", "17:00")))   # ottobre, ma nessun PDF
-    html = c.get("/costi/anno/2026").text
-    assert "manca il mese in" in html and "Settembre" in html and "manca il PDF dei costi: Ottobre" in html
-    assert "Settembre" not in righe_tabella(html, "per-mese") and "Ottobre" not in righe_tabella(html, "per-mese")
-    assert righe_tabella(html, "per-mese")["Anno 2026"][1] == "56,00"            # i totali non cambiano
-
-
-def test_costo_ricavo_nessun_confronto_possibile(app):
-    c = accedi(app)
-    carica_pdf(c, pdf_costi(DIP))                                        # solo costi, nessuna ora
-    html = c.get("/costi/anno/2026").text
-    assert "Nessun confronto possibile" in html and 'id="grafici"' not in html and "manca il mese" in html
-
-
-def test_costo_ricavo_permessi_e_collegamenti(app):
-    adm = prepara_anno(accedi(app))
-    assert adm.get("/costi/anno/1999").status_code == 404
-    assert adm.get("/costi/anno/1999/esporta.xlsx").status_code == 404
-    assert adm.get("/costi/anno/abc").status_code == 400
-    assert 'href="/costi/anno/2026"' in adm.get("/costi").text and "Costo-ricavo 2026" in adm.get("/costi/1").text
-    c = accedi(app, "mario")
-    assert c.get("/costi/anno/2026").status_code == 403 and c.get("/costi/anno/2026/esporta.xlsx").status_code == 403
-    anonimo = client(app)
-    assert anonimo.get("/costi/anno/2026").status_code == 303
-    assert anonimo.get("/costi/anno/2026/esporta.xlsx").status_code == 303
-
-
-def test_costo_ricavo_nomi_pericolosi_escapati(app):
-    adm = accedi(app)
-    carica(adm, csv(r("2026-07-01", "<b>X</b> Mario", "Cagliari", "09:00", "17:00")))
-    carica_pdf(adm, pdf_costi([dict(codice="5", nome="MARIO <B>X</B>", dare="100,00")]))
-    crea_gruppo(adm, "<i>G</i>", ["<b>X</b> Mario"])
-    html = adm.get("/costi/anno/2026").text
-    assert "&lt;b&gt;X&lt;/b&gt; Mario" in html and "<b>X</b>" not in html and "<i>G</i>" not in html
-
-
-def test_esporta_costo_ricavo(app):
-    c = prepara_anno(accedi(app))
-    crea_gruppo(c, "Team A", ["Rossi Mario"])
-    x = c.get("/costi/anno/2026/esporta.xlsx")
-    assert "Costo_ricavo_2026.xlsx" in x.headers["content-disposition"]
-    wb = openpyxl.load_workbook(io.BytesIO(x.content))
-    assert wb.sheetnames == ["Per mese", "Per lavoratore", "Per gruppo"]
-    ws = wb["Per mese"]
-    intest = [h.value for h in ws[1]]
-    righe_x = {row[0]: dict(zip(intest, row)) for row in ws.iter_rows(min_row=2, values_only=True)}
-    assert righe_x["Luglio"]["Ore lavorate"] == 24 and righe_x["Luglio"]["Importo"] == 540
-    assert righe_x["Luglio"]["Costo"] == 5667.79 and righe_x["Luglio"]["Costo orario"] == 236.16
-    assert righe_x["Agosto"]["Importo - costo"] == -5080 and righe_x["Agosto"]["Costo non confrontato"] == 800
-    lav = {row[0]: row for row in wb["Per lavoratore"].iter_rows(min_row=2, values_only=True)}
-    assert lav["Rossi Mario"][1:] == (40, 900, 6127.04, 153.18, 22.5, -5227.04)
-    assert wb["Per gruppo"]["A2"].value == "Team A"
-    assert wb["Per mese"]["D2"].number_format == "#,##0.00"

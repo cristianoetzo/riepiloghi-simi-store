@@ -1,8 +1,7 @@
 {% extends "base.html" %}
 {% block titolo %}Accesso{% endblock %}
 {% block corpo %}
-<section class="scheda stretta centrata">
-  {% if logo %}<img class="logo-login" src="/logo?v={{ logo }}" alt="Logo aziendale">{% endif %}
+<section class="scheda stretta">
   <h1>Accesso</h1>
   {% if errore %}<div class="msg errore" role="alert">{{ errore }}</div>{% endif %}
   <form method="post" action="/login" class="colonna">

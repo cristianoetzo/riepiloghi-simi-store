@@ -39,36 +39,6 @@
   </div>
 </section>
 
-{% if costo %}
-<section class="scheda" id="costo-lavoratore">
-  <div class="testata">
-    <h2>Costo del lavoro</h2>
-    <a class="bottone" href="/costi">Costi (PDF)</a>
-  </div>
-  <div class="scorri">
-  <table>
-    <thead><tr>
-      <th>Mese</th><th class="n">Costo – G TOTALI GENERALI (€)</th><th class="n">Ore lavorate</th>
-      <th class="n">Costo orario (€)</th><th class="n">Importo (€)</th><th class="n">Importo − costo (€)</th>
-    </tr></thead>
-    <tbody>
-    {% for r in costo %}
-      <tr>
-        <td>{{ r.mese }} {{ r.anno }}</td>
-        <td class="n">{{ r.costo|euro }}</td>
-        <td class="n">{% if r.ore is not none %}{{ r.ore|euro }}{% else %}–{% endif %}</td>
-        <td class="n">{% if r.costo_ora is not none %}{{ r.costo_ora|euro }}{% else %}–{% endif %}</td>
-        <td class="n">{% if r.importo is not none %}{{ r.importo|euro }}{% else %}–{% endif %}</td>
-        <td class="n">{% if r.diff is not none %}{{ r.diff|euro }}{% else %}–{% endif %}</td>
-      </tr>
-    {% endfor %}
-    </tbody>
-  </table>
-  </div>
-  <p class="nota">Dai PDF dei costi abbinati a questo lavoratore. Ore e importo sono quelli dello stesso mese in «Mesi»; «–» = mese non caricato.</p>
-</section>
-{% endif %}
-
 {% for a in anni %}
 <section class="scheda" id="anno-{{ a.anno }}">
   <div class="testata">

@@ -111,30 +111,3 @@ def leggi_pdf(contenuto: bytes) -> dict:
         raise ErroreCosti("Il PDF non contiene testo (forse è una scansione): serve un PDF con "
                           "testo selezionabile.")
     return interpreta_righe(pagine)
-
-
-# ------------------------------------------------------- abbinamento ai lavoratori
-def chiave_nome(nome: str) -> str:
-    """Nome confrontabile: senza accenti né maiuscole e con le parole in ordine alfabetico,
-    così «RODA CHIARA» e «Chiara Roda» coincidono."""
-    return " ".join(sorted(norm_comune(nome).split()))
-
-
-def abbina(voci: list[tuple[str, str]], nomi_simi: list[str], manuali: dict) -> dict:
-    """{matricola: nome del lavoratore o None}.
-
-    `voci`: [(matricola, nome nel PDF)]; `manuali`: {matricola: nome o ""}. Un abbinamento
-    manuale ha la precedenza (vuoto = nessun abbinamento). Quello automatico richiede un solo
-    lavoratore con le stesse parole nel nome: se ce ne sono due, non si abbina.
-    """
-    per_chiave: dict[str, list[str]] = {}
-    for n in nomi_simi:
-        per_chiave.setdefault(chiave_nome(n), []).append(n)
-    out = {}
-    for codice, nome in voci:
-        if codice in manuali:
-            out[codice] = manuali[codice] or None
-        else:
-            candidati = per_chiave.get(chiave_nome(nome), [])
-            out[codice] = candidati[0] if len(candidati) == 1 else None
-    return out

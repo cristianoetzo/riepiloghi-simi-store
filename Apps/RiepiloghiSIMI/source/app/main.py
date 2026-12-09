@@ -6,7 +6,6 @@ from datetime import date, datetime
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, UploadFile
-from fastapi.exceptions import RequestValidationError
 from fastapi.responses import RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -14,11 +13,12 @@ from sqlalchemy import delete, func, select
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from starlette.middleware.sessions import SessionMiddleware
 
-from . import (calcolo, config, costi as costi_mod, grafici, logo as logo_mod, redditivita,
-               zone as zone_mod)
+from . import calcolo, config, costi as costi_mod, zone as zone_mod
+from .admin_routes import router as admin_router
+from .routes.auth import router as auth_router
 from .db import crea_session_factory
-from .models import (AbbinamentoCosto, Comune, CostoDipendente, CostoMese, Gruppo, GruppoMembro,
-                     Impostazioni, Mese, Riga, SceltaTrasferta, Utente)
+from .models import (Comune, CostoDipendente, CostoMese, Gruppo, GruppoMembro, Impostazioni,
+                     Mese, Riga, SceltaTrasferta, Utente)
 from .security import (LimiteTentativi, controlla_password_nuova, csrf_valido,
                        hash_password, nuovo_token_csrf, verifica_finta,
                        verifica_password)
@@ -80,24 +80,6 @@ def controlla_csrf(request: Request, token: str | None) -> None:
         raise HTTPException(403, "Token di sicurezza non valido: ricarica la pagina e riprova.")
 
 
-def _logo_path(request: Request, crea: bool = False) -> Path:
-    base = request.app.state.data_dir
-    if base is None:
-        base = config.data_dir() if crea else config.data_dir_path()
-    elif crea:
-        base.mkdir(parents=True, exist_ok=True)
-    return base / "logo.png"
-
-
-def _versione_logo(request: Request) -> int:
-    """0 se non c'è un logo, altrimenti un numero che cambia a ogni nuovo logo (per la cache)."""
-    p = _logo_path(request)
-    try:
-        return int(p.stat().st_mtime_ns // 1000) if p.is_file() else 0
-    except OSError:
-        return 0
-
-
 def flash(request: Request, messaggio: str, tipo: str = "ok") -> None:
     request.session["flash"] = request.session.get("flash", []) + [[tipo, messaggio]]
 
@@ -107,7 +89,7 @@ def render(request: Request, template: str, utente: Utente | None = None, status
     if request.session.get("uid") and not request.session.get("csrf"):
         request.session["csrf"] = nuovo_token_csrf()
     ctx.update(utente=utente, csrf=request.session.get("csrf", ""),
-               messaggi=request.session.pop("flash", []), logo=_versione_logo(request))
+               messaggi=request.session.pop("flash", []))
     return templates.TemplateResponse(request, template, ctx, status_code=status)
 
 
@@ -273,18 +255,28 @@ def _elenco_mesi(coppie: list[tuple[int, int]]) -> str:
 
 # ------------------------------------------------------------------------ app
 def create_app(db_url: str | None = None, secret: str | None = None,
-               https: bool | None = None, seed_zone: bool = True,
-               data_dir: str | Path | None = None) -> FastAPI:
+               https: bool | None = None, seed_zone: bool = True) -> FastAPI:
     app = FastAPI(title="Riepilogo ore e trasferte", docs_url=None, redoc_url=None,
                   openapi_url=None)
     app.state.Session = crea_session_factory(db_url or config.db_url(), seed_zone)
     app.state.limite = LimiteTentativi()
-    app.state.data_dir = Path(data_dir) if data_dir else None     # None = cartella di config
     app.add_middleware(
         SessionMiddleware, secret_key=secret or config.secret_key(),
         session_cookie="riepiloghi_sessione", max_age=12 * 3600, same_site="lax",
         https_only=config.https_only() if https is None else https)
     app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")
+
+    # Aggiungi router per autenticazione JWT
+    app.include_router(auth_router, prefix="/api/auth")
+    
+    # Aggiungi router amministrativi protetti con JWT (prefix /api/admin)
+    app.include_router(admin_router, prefix="/api/admin")
+    
+    # Aggiungi router amministrativi (solo per utenti admin)
+    @app.get("/admin")
+    def admin_home(u=Depends(utente_corrente), db=Depends(get_db)):
+        """Pagina home dell'area amministrativa."""
+        return render(request, "admin.html", u, titolo="Area Amministrativa")
 
     @app.middleware("http")
     async def intestazioni_sicurezza(request: Request, call_next):
@@ -295,23 +287,12 @@ def create_app(db_url: str | None = None, secret: str | None = None,
         risposta.headers["Content-Security-Policy"] = (
             "default-src 'self'; object-src 'none'; base-uri 'self'; "
             "form-action 'self'; frame-ancestors 'none'")
-        risposta.headers.setdefault("Cache-Control", "no-store")
+        risposta.headers["Cache-Control"] = "no-store"
         return risposta
 
     @app.exception_handler(NonAutenticato)
     async def _non_auth(request: Request, exc: NonAutenticato):
         return vai("/login")
-
-    @app.exception_handler(RequestValidationError)
-    async def _richiesta_non_valida(request: Request, exc: RequestValidationError):
-        utente = None
-        uid = request.session.get("uid")
-        if uid:
-            with request.app.state.Session() as db:
-                utente = db.get(Utente, uid)
-        return render(request, "errore.html", utente, 400, codice=400,
-                      dettaglio="Richiesta non valida: controlla i campi del modulo (per esempio "
-                                "il file da caricare) e riprova.")
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_exc(request: Request, exc: StarletteHTTPException):
@@ -635,20 +616,16 @@ def create_app(db_url: str | None = None, secret: str | None = None,
                        for m, r in mesi],
                 tot=pulisci(calcolo.somma_riepiloghi([r for _, r in mesi]).to_dict("records")[0])))
         tutti = [r for mesi in per_anno.values() for _, r in mesi]
-        righe_mese = {(m.anno, m.mese): r.to_dict("records")[0]
-                      for mesi in per_anno.values() for m, r in mesi}
         complessivo = pulisci(calcolo.somma_riepiloghi(tutti).to_dict("records")[0])
         gruppi = sorted(g for g, membri in _gruppi_dict(db).items() if nome in membri)
-        return dict(anni=anni, complessivo=complessivo, gruppi=gruppi, righe_mese=righe_mese,
+        return dict(anni=anni, complessivo=complessivo, gruppi=gruppi,
                     n_mesi=sum(len(v) for v in per_anno.values()))
 
     @app.get("/lavoratore")
     def scheda_lavoratore(request: Request, nome: str = "", u=Depends(utente_corrente),
                           db=Depends(get_db)):
         nome = nome.strip()[:200]
-        d = _scheda(db, nome, u.is_admin)
-        costo = _costi_lavoratore(db, nome, d["righe_mese"]) if u.is_admin else []
-        return render(request, "lavoratore.html", u, nome=nome, costo=costo, **d)
+        return render(request, "lavoratore.html", u, nome=nome, **_scheda(db, nome, u.is_admin))
 
     @app.get("/lavoratore/esporta.xlsx")
     def esporta_lavoratore(nome: str = "", u=Depends(utente_corrente), db=Depends(get_db)):
@@ -674,8 +651,7 @@ def create_app(db_url: str | None = None, secret: str | None = None,
         for c in db.scalars(select(CostoMese).order_by(CostoMese.anno.desc(), CostoMese.mese.desc())):
             totale = sum(v.totale_cent for v in c.voci)
             righe.append(dict(c=c, n=len(c.voci), totale=totale / 100))
-        anni = sorted({r["c"].anno for r in righe}, reverse=True)
-        return render(request, "costi.html", u, mesi=righe, anni=anni)
+        return render(request, "costi.html", u, mesi=righe)
 
     @app.post("/costi/carica")
     def carica_costi(request: Request, file: UploadFile = File(...), csrf: str = Form(""),
@@ -716,202 +692,11 @@ def create_app(db_url: str | None = None, secret: str | None = None,
                        f"totale € {_euro(sum(v['totale_cent'] for v in est['voci']) / 100)}.")
         return vai(f"/costi/{nuovo.id}")
 
-    def _confronto_costi(db, c: CostoMese) -> dict:
-        """Affianca costo (PDF) a ore e importi del lavoratore abbinato, per lo stesso mese."""
-        mese_simi = db.scalar(select(Mese).where(Mese.anno == c.anno, Mese.mese == c.mese))
-        stats = {}
-        if mese_simi:
-            riep, _, _ = _carica_mese(db, mese_simi)
-            stats = {r["Collaboratore"]: r for r in riep.to_dict("records")}
-        noti = _collaboratori_noti(db)
-        manuali = {a.codice: a.collaboratore for a in db.scalars(select(AbbinamentoCosto))}
-        ab = costi_mod.abbina([(v.codice, v.nome) for v in c.voci], noti, manuali)
-        righe, ore_tot, imp_tot, costo_abb = [], 0.0, 0.0, 0.0
-        for v in c.voci:
-            simi = ab[v.codice]
-            st = stats.get(simi) if simi else None
-            costo = v.totale_cent / 100
-            ore = float(st["Ore lavorate"]) if st else None
-            imp = float(st["Importo totale"]) if st else None
-            if st:
-                ore_tot += ore
-                imp_tot += imp
-                costo_abb += costo
-            righe.append(dict(
-                codice=v.codice, nome=v.nome, costo=costo, simi=simi, ore=ore, importo=imp,
-                costo_ora=(costo / ore if ore else None),
-                diff=(imp - costo if st else None),
-                scelta=("__auto__" if v.codice not in manuali
-                        else ("__nessuno__" if manuali[v.codice] == "" else manuali[v.codice])),
-                origine=("manuale" if v.codice in manuali else ("automatico" if simi else ""))))
-        return dict(righe=righe, noti=noti, mese_simi=mese_simi, n_abbinati=sum(1 for r in righe if r["simi"]),
-                    tot=dict(costo=sum(r["costo"] for r in righe), ore=ore_tot, importo=imp_tot,
-                             costo_abbinato=costo_abb,
-                             costo_ora=(costo_abb / ore_tot if ore_tot else None),
-                             diff=imp_tot - costo_abb))
-
-    def _costi_lavoratore(db, nome: str, righe_mese: dict) -> list[dict]:
-        """Costo mese per mese di un lavoratore (dai PDF) con le sue ore e i suoi importi."""
-        voci = db.execute(
-            select(CostoMese.anno, CostoMese.mese, CostoDipendente.codice, CostoDipendente.nome,
-                   CostoDipendente.totale_cent).join(CostoDipendente,
-                                                      CostoDipendente.costo_mese_id == CostoMese.id)
-            .order_by(CostoMese.anno, CostoMese.mese)).all()
-        if not voci:
-            return []
-        ultimo = {cod: n for _, _, cod, n, _ in voci}                # nome più recente per matricola
-        manuali = {a.codice: a.collaboratore for a in db.scalars(select(AbbinamentoCosto))}
-        ab = costi_mod.abbina(list(ultimo.items()), _collaboratori_noti(db), manuali)
-        miei = {cod for cod, simi in ab.items() if simi == nome}
-        per_mese: dict[tuple, int] = {}
-        for anno, mese, cod, _, cent in voci:
-            if cod in miei:
-                per_mese[(anno, mese)] = per_mese.get((anno, mese), 0) + cent
-        righe = []
-        for (anno, mese), cent in sorted(per_mese.items(), reverse=True):
-            st = righe_mese.get((anno, mese))
-            costo = cent / 100
-            ore = float(st["Ore lavorate"]) if st else None
-            imp = float(st["Importo totale"]) if st else None
-            righe.append(dict(anno=anno, mese=MESI_IT[mese], costo=costo, ore=ore, importo=imp,
-                              costo_ora=(costo / ore if ore else None),
-                              diff=(imp - costo if st else None)))
-        return righe
-
-    def _costo_ricavo(db, anno: int) -> dict:
-        """Righe lavoratore-mese con costo (PDF) e ore/importo (Mesi), per un anno.
-        Entrano solo i lavoratori abbinati che nel mese hanno sia il costo sia le ore."""
-        cmesi = db.scalars(select(CostoMese).where(CostoMese.anno == anno)
-                           .order_by(CostoMese.mese)).all()
-        if not cmesi:
-            raise HTTPException(404, "Nessun costo caricato per questo anno.")
-        stats = {}
-        for m in db.scalars(select(Mese).where(Mese.anno == anno)):
-            riep, _, _ = _carica_mese(db, m)
-            stats[m.mese] = {r["Collaboratore"]: r for r in riep.to_dict("records")}
-        noti = _collaboratori_noti(db)
-        manuali = {a.codice: a.collaboratore for a in db.scalars(select(AbbinamentoCosto))}
-        righe, non_confrontato = [], {}
-        for cm in cmesi:
-            ab = costi_mod.abbina([(v.codice, v.nome) for v in cm.voci], noti, manuali)
-            st = stats.get(cm.mese, {})
-            confrontato = 0.0
-            for v in cm.voci:
-                simi = ab[v.codice]
-                if simi and simi in st:
-                    costo = v.totale_cent / 100
-                    confrontato += costo
-                    righe.append(dict(mese=cm.mese, lavoratore=simi, costo=costo,
-                                      ore=float(st[simi]["Ore lavorate"]),
-                                      importo=float(st[simi]["Importo totale"])))
-            non_confrontato[cm.mese] = sum(v.totale_cent for v in cm.voci) / 100 - confrontato
-        con_costi = {cm.mese for cm in cmesi}
-        return dict(righe=righe, non_confrontato=non_confrontato,
-                    mesi_senza_simi=sorted(con_costi - set(stats)),
-                    mesi_senza_costi=sorted(set(stats) - con_costi),
-                    anni=sorted({a for (a,) in db.execute(select(CostoMese.anno).distinct())},
-                                reverse=True))
-
-    @app.get("/costi/anno/{anno}")
-    def costo_ricavo_anno(anno: int, request: Request, scopo: str = "",
-                          u=Depends(solo_admin), db=Depends(get_db)):
-        d = _costo_ricavo(db, anno)
-        gruppi = _gruppi_dict(db)
-        scopo = redditivita.scopo_valido(scopo[:250], d["righe"], gruppi)
-        sel = redditivita.filtra(d["righe"], scopo, gruppi)
-        pm = redditivita.per_mese(sel, None if scopo else d["non_confrontato"])
-        serie = lambda k: redditivita.serie_mensili(pm, k)
-        return render(
-            request, "costi_anno.html", u, anno=anno, anni=d["anni"], scopo=scopo,
-            gruppi_scelta=sorted((g for g in gruppi if any(r["lavoratore"] in gruppi[g] for r in d["righe"])),
-                                 key=str.casefold),
-            lavoratori_scelta=sorted({r["lavoratore"] for r in d["righe"]}, key=str.casefold),
-            per_mese=[dict(m, nome=MESI_IT[m["mese"]]) for m in pm],
-            tot=redditivita.totale(sel), per_lavoratore=redditivita.per_lavoratore(sel),
-            per_gruppo=redditivita.per_gruppo(d["righe"], gruppi), n_righe=len(d["righe"]),
-            mostra_non_confrontato=not scopo,
-            senza_simi=[MESI_IT[m] for m in d["mesi_senza_simi"]],
-            senza_costi=[MESI_IT[m] for m in d["mesi_senza_costi"]],
-            grafico_importi=grafici.barre(
-                calcolo.MESI_ABB, [dict(nome="Importo", classe="g-importo", valori=serie("importo")),
-                                   dict(nome="Costo", classe="g-costo", valori=serie("costo"))],
-                f"Importo e costo per mese, {anno}", " €"),
-            grafico_orari=grafici.linee(
-                calcolo.MESI_ABB, [dict(nome="Importo orario", classe="g-importo", valori=serie("importo_ora")),
-                                   dict(nome="Costo orario", classe="g-costo", valori=serie("costo_ora"))],
-                f"Importo orario e costo orario per mese, {anno}", " €/h"))
-
-    @app.get("/costi/anno/{anno}/esporta.xlsx")
-    def esporta_costo_ricavo(anno: int, u=Depends(solo_admin), db=Depends(get_db)):
-        import pandas as pd
-        d = _costo_ricavo(db, anno)
-        gruppi = _gruppi_dict(db)
-        righe = d["righe"]
-
-        def tabella(elementi, prima: str, etichetta):
-            return pd.DataFrame(
-                [(etichetta(e), e.get("lavoratori", ""), e["ore"], e["importo"], e["costo"],
-                  e["costo_ora"], e["importo_ora"], e["diff"]) for e in elementi],
-                columns=[prima, "Lavoratori", "Ore lavorate", "Importo", "Costo", "Costo orario",
-                         "Importo orario", "Importo - costo"])
-
-        pm = redditivita.per_mese(righe, d["non_confrontato"])
-        fogli = {"Per mese": tabella(pm, "Mese", lambda e: MESI_IT[e["mese"]]),
-                 "Per lavoratore": tabella(redditivita.per_lavoratore(righe), "Lavoratore",
-                                           lambda e: e["lavoratore"]),
-                 "Per gruppo": tabella(redditivita.per_gruppo(righe, gruppi), "Gruppo",
-                                       lambda e: e["gruppo"])}
-        fogli["Per mese"]["Costo non confrontato"] = [e["non_confrontato"] for e in pm]
-        fogli["Per lavoratore"]["Lavoratori"] = ""
-        buf = io.BytesIO()
-        with pd.ExcelWriter(buf, engine="openpyxl") as w:
-            for nome, df in fogli.items():
-                if nome == "Per lavoratore":
-                    df = df.drop(columns="Lavoratori")
-                calcolo._pulisci_testi(df).round(2).to_excel(w, sheet_name=nome, index=False)
-            for ws in w.book.worksheets:
-                for col in ws.columns:
-                    ws.column_dimensions[col[0].column_letter].width = (
-                        max(len(str(x.value or "")) for x in col) + 3)
-                for riga_ in ws.iter_rows(min_row=2):
-                    for cella in riga_:
-                        if isinstance(cella.value, float):
-                            cella.number_format = "#,##0.00"
-        return Response(
-            buf.getvalue(), headers={"Content-Disposition": f'attachment; filename="Costo_ricavo_{anno}.xlsx"'},
-            media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
-
     @app.get("/costi/{cid}")
     def dettaglio_costi(cid: int, request: Request, u=Depends(solo_admin), db=Depends(get_db)):
         c = _costo_o_404(db, cid)
-        return render(request, "costo.html", u, c=c, voci=c.voci, confronto=_confronto_costi(db, c),
+        return render(request, "costo.html", u, c=c, voci=c.voci,
                       totale=sum(v.totale_cent for v in c.voci) / 100)
-
-    @app.post("/costi/{cid}/abbina")
-    def abbina_costo(cid: int, request: Request, csrf: str = Form(""), codice: str = Form(""),
-                     collaboratore: str = Form("__auto__"), u=Depends(solo_admin),
-                     db=Depends(get_db)):
-        """Collega (o scollega) una matricola a un lavoratore. «__auto__» = abbinamento automatico,
-        «__nessuno__» = nessun abbinamento, altrimenti il nome di un lavoratore noto."""
-        controlla_csrf(request, csrf)
-        c = _costo_o_404(db, cid)
-        if codice not in {v.codice for v in c.voci}:
-            raise HTTPException(400, "Matricola non presente in questo mese.")
-        esistente = db.scalar(select(AbbinamentoCosto).where(AbbinamentoCosto.codice == codice))
-        if collaboratore == "__auto__":
-            if esistente:
-                db.delete(esistente)
-        else:
-            valore = "" if collaboratore == "__nessuno__" else collaboratore
-            if valore and valore not in set(_collaboratori_noti(db)):
-                raise HTTPException(400, "Lavoratore sconosciuto.")
-            if esistente:
-                esistente.collaboratore = valore
-            else:
-                db.add(AbbinamentoCosto(codice=codice, collaboratore=valore))
-        db.commit()
-        flash(request, "Abbinamento aggiornato. Vale per tutti i mesi di questa matricola.")
-        return vai(f"/costi/{c.id}#abbinamenti")
 
     @app.get("/costi/{cid}/esporta.{formato}")
     def esporta_costi(cid: int, formato: str, u=Depends(solo_admin), db=Depends(get_db)):
@@ -929,22 +714,14 @@ def create_app(db_url: str | None = None, secret: str | None = None,
         else:
             df.loc[len(df)] = ["", "Totale", round(df["G TOTALI GENERALI"].sum(), 2)]
             buf = io.BytesIO()
-            conf = pd.DataFrame(
-                [(r["codice"], r["nome"], r["costo"], r["simi"] or "", r["ore"], r["importo"],
-                  r["costo_ora"], r["diff"]) for r in _confronto_costi(db, c)["righe"]],
-                columns=["Matricola", "Dipendente", "G TOTALI GENERALI", "Lavoratore", "Ore lavorate",
-                         "Importo", "Costo orario", "Importo - costo"])
             with pd.ExcelWriter(buf, engine="openpyxl") as w:
                 df.to_excel(w, sheet_name="Costo dipendenti", index=False)
-                calcolo._pulisci_testi(conf).round(2).to_excel(w, sheet_name="Confronto con ore", index=False)
-                for ws in w.book.worksheets:
-                    for col in ws.columns:
-                        ws.column_dimensions[col[0].column_letter].width = (
-                            max(len(str(x.value or "")) for x in col) + 3)
-                    for riga_ in list(ws.iter_rows(min_row=2)):
-                        for cella in riga_:
-                            if isinstance(cella.value, float):
-                                cella.number_format = "#,##0.00"
+                ws = w.book["Costo dipendenti"]
+                for col in ws.columns:
+                    ws.column_dimensions[col[0].column_letter].width = (
+                        max(len(str(x.value or "")) for x in col) + 3)
+                for cella in list(ws["C"])[1:]:
+                    cella.number_format = "#,##0.00"
             corpo = buf.getvalue()
             tipo = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         return Response(corpo, media_type=tipo,
@@ -1147,41 +924,6 @@ def create_app(db_url: str | None = None, secret: str | None = None,
         db.commit()
         flash(request, f"Gruppo «{nome}» eliminato.")
         return vai("/gruppi")
-
-    # ---------------------------------------------------------------- logo
-    @app.get("/logo")
-    def logo(request: Request):
-        """Logo aziendale (pubblico: serve anche nella pagina di accesso)."""
-        p = _logo_path(request)
-        if not p.is_file():
-            raise HTTPException(404, "Nessun logo caricato.")
-        return Response(p.read_bytes(), media_type="image/png",
-                        headers={"Cache-Control": "public, max-age=86400"})
-
-    @app.post("/impostazioni/logo")
-    def carica_logo(request: Request, file: UploadFile = File(...), csrf: str = Form(""),
-                    u=Depends(solo_admin)):
-        controlla_csrf(request, csrf)
-        try:
-            png = logo_mod.prepara_logo(file.file.read(logo_mod.MAX_BYTE + 1))
-        except logo_mod.ErroreLogo as ex:
-            flash(request, str(ex), "errore")
-            return vai("/impostazioni")
-        p = _logo_path(request, crea=True)
-        tmp = p.with_suffix(".tmp")
-        tmp.write_bytes(png)
-        tmp.replace(p)                      # scrittura atomica
-        flash(request, "Logo aggiornato.")
-        return vai("/impostazioni")
-
-    @app.post("/impostazioni/logo/elimina")
-    def elimina_logo(request: Request, csrf: str = Form(""), u=Depends(solo_admin)):
-        controlla_csrf(request, csrf)
-        p = _logo_path(request)
-        if p.is_file():
-            p.unlink()
-        flash(request, "Logo rimosso.")
-        return vai("/impostazioni")
 
     # --------------------------------------------------------- impostazioni
     @app.get("/impostazioni")
