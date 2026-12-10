@@ -1,0 +1,53 @@
+name: simi-is-back-omv
+services:
+  web:
+    image: ghcr.io/cristianoetzo/simi-is-back-omv:latest
+    container_name: simi-is-back-omv
+    restart: unless-stopped
+    ports:
+      - "${WEBUI_PORT:-18082}:8000"
+    environment:
+      RIEPILOGHI_DATA: /app/data
+      RIEPILOGHI_HTTPS_ONLY: "0"
+      RIEPILOGHI_MAX_UPLOAD_MB: "25"
+    volumes:
+      - "${APP_DATA_DIR}/data:/app/data"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/login', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+x-casaos:
+  id: it.cristiano.simi-is-back-omv
+  main: web
+  index: /
+  port_map: "${WEBUI_PORT:-18082}"
+  scheme: http
+  title:
+    it_IT: Simi-is-Back OMV Edition
+    en_US: Simi-is-Back OMV Edition
+  icon: icon.svg
+  category: Productivity
+  architectures:
+    - amd64
+    - arm64
+  version: "1.0.0"
+  tagline:
+    it_IT: Gestione ore, trasferte e costi del personale
+    en_US: Work hours, travel expenses and personnel costs
+  description:
+    it_IT: >-
+      Edizione OMV di Simi-is-Back. Gestisce riepiloghi SIMI, ore, trasferte,
+      costi del personale, confronti mensili e annuali, dashboard e report
+      esportabili in PDF ed Excel. Database e logo sono conservati nel volume persistente.
+    en_US: >-
+      OpenMediaVault edition of Simi-is-Back. Manage SIMI summaries, working hours,
+      travel expenses, personnel costs, monthly and yearly comparisons, dashboard
+      and PDF/Excel reports. Database and logo are stored in a persistent volume.
+  author: Cristiano App Store
+  developer: Simi-is-Back
+  release_notes:
+    it_IT: Prima versione OMV nel catalogo privato.
+    en_US: First OMV edition in the private catalog.
