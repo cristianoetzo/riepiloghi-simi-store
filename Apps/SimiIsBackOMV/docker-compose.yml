@@ -32,7 +32,6 @@ x-casaos:
   category: Productivity
   architectures:
     - amd64
-    - arm64
   version: "1.0.0"
   tagline:
     it_IT: Gestione ore, trasferte e costi del personale
