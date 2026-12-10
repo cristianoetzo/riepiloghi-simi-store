@@ -1,0 +1,56 @@
+name: exemplalabedu
+services:
+  web:
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.1
+    container_name: exemplalabedu
+    restart: unless-stopped
+    ports:
+      - "${WEBUI_PORT:-18081}:8000"
+    volumes:
+      - exemplalabedu_data:/app/data
+    environment:
+      APP_NAME: "ExemplaLabEdu"
+      APP_VERSION: "1.0.1"
+      DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
+      COOKIE_SECURE: "0"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+x-casaos:
+  id: it.exemplalab.edu
+  main: web
+  index: /
+  port_map: "${WEBUI_PORT:-18081}"
+  scheme: http
+  title:
+    it_IT: ExemplaLabEdu
+    en_US: ExemplaLabEdu
+  icon: icon.svg
+  category: Education
+  architectures:
+    - amd64
+    - arm64
+  version: "1.0.1"
+  tagline:
+    it_IT: Gestionale completo per agenzie formative
+    en_US: Complete training agency management
+  description:
+    it_IT: >-
+      Gestione di corsi ed edizioni, allievi, docenti, calendario, lezioni,
+      registri presenze, documenti, esami, amministrazione e rendicontazione.
+      Database conservato in un volume persistente.
+    en_US: >-
+      Manage courses, students, teachers, schedules, attendance registers,
+      documents, exams, administration and reporting. Database stored in a persistent volume.
+  author: Exempla Lab
+  developer: ExemplaLabEdu
+  release_notes:
+    it_IT: Prima versione con autenticazione, creazione amministratore e gestione utenti.
+    en_US: First release with authentication, administrator setup and user management.
+
+volumes:
+  exemplalabedu_data:
