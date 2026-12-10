@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.1
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.2
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -10,7 +10,7 @@ services:
       - exemplalabedu_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu"
-      APP_VERSION: "1.0.1"
+      APP_VERSION: "1.0.2"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
     healthcheck:
@@ -34,7 +34,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.1"
+  version: "1.0.2"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: Prima versione con autenticazione, creazione amministratore e gestione utenti.
-    en_US: First release with authentication, administrator setup and user management.
+    it_IT: Aggiunta gestione operativa di corsi, edizioni, anagrafica allievi e iscrizioni per edizione.
+    en_US: Adds course and edition management, student records and edition-specific enrollments.
 
 volumes:
   exemplalabedu_data:
