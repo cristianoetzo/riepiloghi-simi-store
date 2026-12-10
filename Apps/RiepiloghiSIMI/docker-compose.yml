@@ -33,7 +33,7 @@ x-casaos:
   category: Productivity
   architectures:
     - amd64
-  version: "1.0.0"
+  version: "1.0.1"
   tagline:
     it_IT: Riepiloghi ore, trasferte e costi del personale
     en_US: Work hours, travel expenses and personnel costs summaries
@@ -49,8 +49,8 @@ x-casaos:
   author: Proprietario del catalogo privato
   developer: Riepiloghi SIMI
   release_notes:
-    it_IT: Corretto il percorso dei dati per ZimaOS.
-    en_US: Fixed the data path for ZimaOS.
+    it_IT: Aggiornata la configurazione di archiviazione persistente per ZimaOS.
+    en_US: Updated persistent storage configuration for ZimaOS.
 
 volumes:
   riepiloghi_data:
