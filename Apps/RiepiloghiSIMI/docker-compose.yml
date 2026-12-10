@@ -7,7 +7,7 @@ services:
     ports:
       - "${WEBUI_PORT:-18080}:8000"
     volumes:
-      - "./data:/app/data"
+      - riepiloghi_data:/app/data
     environment:
       RIEPILOGHI_DATA: /app/data
       RIEPILOGHI_HTTPS_ONLY: "0"
@@ -51,3 +51,6 @@ x-casaos:
   release_notes:
     it_IT: Corretto il percorso dei dati per ZimaOS.
     en_US: Fixed the data path for ZimaOS.
+
+volumes:
+  riepiloghi_data:
