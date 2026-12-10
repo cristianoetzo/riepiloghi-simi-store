@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.8
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.9
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -10,7 +10,7 @@ services:
       - exemplalabedu_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu"
-      APP_VERSION: "1.0.8"
+      APP_VERSION: "1.0.9"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
     healthcheck:
@@ -34,7 +34,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.8"
+  version: "1.0.9"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Aggiunto il Registro presenze per ogni lezione: presenti, assenti, ritardi, uscite anticipate, ore frequentate e annotazioni. Include calendario, docenti e logo aziendale."
-    en_US: "Adds per-lesson attendance registers: present, absent, late, early departure, attended hours and notes. Includes calendar, teachers and company logo."
+    it_IT: "Aggiunto l’archivio documentale con caricamento protetto, categorie, collegamento a corsi, edizioni, allievi e docenti, date di scadenza, download autenticato ed eliminazione."
+    en_US: "Adds a document archive with protected uploads, categories, links to courses, editions, students and teachers, expiry dates, authenticated downloads and deletion."
 
 volumes:
   exemplalabedu_data:
