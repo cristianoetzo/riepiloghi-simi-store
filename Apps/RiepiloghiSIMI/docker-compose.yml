@@ -1,7 +1,7 @@
 name: riepiloghi-simi
 services:
   web:
-    image: ghcr.io/cristianoetzo/riepiloghi-simi:1.0.0
+    image: ghcr.io/cristianoetzo/simi-is-back-right:latest
     container_name: riepiloghi-simi
     restart: unless-stopped
     ports:
