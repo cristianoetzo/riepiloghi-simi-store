@@ -13,6 +13,12 @@ services:
       RIEPILOGHI_HTTPS_ONLY: "0"
       RIEPILOGHI_MAX_UPLOAD_MB: "25"
       RIEPILOGHI_MAX_PDF_MB: "10"
+      RIEPILOGHI_PUBLIC_URL: "${RIEPILOGHI_PUBLIC_URL:-}"
+      RIEPILOGHI_SMTP_HOST: "smtps.aruba.it"
+      RIEPILOGHI_SMTP_PORT: "465"
+      RIEPILOGHI_SMTP_USER: "${RIEPILOGHI_SMTP_USER:-info@ntsardegna.it}"
+      RIEPILOGHI_SMTP_FROM: "${RIEPILOGHI_SMTP_FROM:-info@ntsardegna.it}"
+      RIEPILOGHI_SMTP_PASSWORD: "${RIEPILOGHI_SMTP_PASSWORD:-}"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/login', timeout=5)"]
       interval: 30s
@@ -33,7 +39,7 @@ x-casaos:
   category: Productivity
   architectures:
     - amd64
-  version: "1.0.1"
+  version: "1.0.2"
   tagline:
     it_IT: Riepiloghi ore, trasferte e costi del personale
     en_US: Work hours, travel expenses and personnel costs summaries
@@ -49,8 +55,8 @@ x-casaos:
   author: Proprietario del catalogo privato
   developer: Riepiloghi SIMI
   release_notes:
-    it_IT: Aggiornata la configurazione di archiviazione persistente per ZimaOS.
-    en_US: Updated persistent storage configuration for ZimaOS.
+    it_IT: Predisposta la configurazione SMTP Aruba per il recupero password.
+    en_US: Added Aruba SMTP settings for password recovery.
 
 volumes:
   riepiloghi_data:
