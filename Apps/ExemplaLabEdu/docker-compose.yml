@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: Aggiunto il modulo Calendario e lezioni: pianificazione per edizione, assegnazione docenti, orari, aula, ore previste e note. Logo aziendale e backup database.
-    en_US: Adds calendar and lesson planning per course edition, teacher assignment, times, classroom, planned hours and notes. Includes company logo and database backup.
+    it_IT: "Aggiunto il modulo Calendario e lezioni: pianificazione per edizione, assegnazione docenti, orari, aula, ore previste e note. Logo aziendale e backup database."
+    en_US: "Adds calendar and lesson planning per course edition, teacher assignment, times, classroom, planned hours and notes. Includes company logo and database backup."
 
 volumes:
   exemplalabedu_data:
