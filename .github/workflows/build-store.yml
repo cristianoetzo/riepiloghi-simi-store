@@ -42,6 +42,7 @@ jobs:
           base-url: ${{ inputs.base_url || 'https://cristianoetzo.github.io/riepiloghi-simi-store/' }}
           cache-file: .cache/build_appstore/image-size-cache.json
           digest-cache-file: .cache/build_appstore/image-digest-cache.json
+          install-system-deps: false
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
