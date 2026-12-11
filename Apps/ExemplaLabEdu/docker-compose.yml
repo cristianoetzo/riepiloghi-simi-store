@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.13
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.14
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -10,7 +10,7 @@ services:
       - exemplalabedu_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu"
-      APP_VERSION: "1.0.13"
+      APP_VERSION: "1.0.14"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
     healthcheck:
@@ -34,7 +34,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.13"
+  version: "1.0.14"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Gestione utenti migliorata: modifica dei ruoli, aggiornamento dei dati account e reimpostazione password da parte dell'amministratore. Protezione contro la rimozione dell'ultimo amministratore attivo."
-    en_US: "Improved user management: administrators can edit roles, update account details and reset passwords. Protection prevents removal of the last active administrator."
+    it_IT: "Aggiunta la stampa del registro presenze per singola lezione, con elenco allievi, stato, ore frequentate, spazio per firme e annotazioni. Possibilità di stampare o salvare in PDF."
+    en_US: "Adds a printable attendance register for each lesson, including students, attendance status, attended hours, signature fields and notes. Print or save as PDF."
 
 volumes:
   exemplalabedu_data:
