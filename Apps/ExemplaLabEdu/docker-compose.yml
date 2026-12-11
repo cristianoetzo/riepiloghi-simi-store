@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.16
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.17
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -10,7 +10,7 @@ services:
       - exemplalabedu_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu"
-      APP_VERSION: "1.0.16"
+      APP_VERSION: "1.0.17"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
     healthcheck:
@@ -34,7 +34,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.16"
+  version: "1.0.17"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Aggiunte importazione ed esportazione CSV dell'anagrafica allievi, con controlli su dimensione, numero righe, campi obbligatori e codici fiscali duplicati."
-    en_US: "Adds student registry CSV import and export, with validation for file size, row count, required fields and duplicate tax codes."
+    it_IT: "Aggiunte importazione ed esportazione CSV delle iscrizioni per singola edizione, con verifica allievi esistenti, duplicati e corrispondenza dell'edizione."
+    en_US: "Adds per-edition enrollment CSV import and export, validating existing students, duplicate enrollments and edition matching."
 
 volumes:
   exemplalabedu_data:
