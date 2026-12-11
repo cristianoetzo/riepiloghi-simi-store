@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.25
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.26
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -10,7 +10,7 @@ services:
       - exemplalabedu_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu"
-      APP_VERSION: "1.0.25"
+      APP_VERSION: "1.0.26"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
     healthcheck:
@@ -34,7 +34,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.25"
+  version: "1.0.26"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Introdotti i moduli didattici nei corsi: ogni modulo ha titolo, descrizione e durata, può avere più docenti e, per i corsi regionali, deve essere collegato a un'AdA del profilo professionale associato. Le associazioni AdA sono validate sul profilo selezionato."
-    en_US: "Added course teaching modules with title, description, duration and multiple teachers. Regional course modules must be linked to an ADA belonging to the course's selected qualification profile."
+    it_IT: "Corretto il salvataggio del profilo di qualificazione: il collegamento al corso viene mantenuto anche se la categoria ha una dicitura diversa da “Corsi Regione Sardegna”."
+    en_US: "Fixed saving of the qualification profile: the course association is retained even when the category label differs from “Corsi Regione Sardegna”."
 
 volumes:
   exemplalabedu_data:
