@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.41
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.42
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -33,7 +33,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.41"
+  version: "1.0.42"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -48,8 +48,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Risolta la visualizzazione dei docenti in rendicontazione: vengono inclusi anche i docenti associati ai moduli didattici del corso, anche prima dell'inserimento delle lezioni."
-    en_US: "Reporting now includes teachers assigned to course modules, even before lessons are entered."
+    it_IT: "Rendicontazione: inclusi i docenti associati ai moduli didattici. Le nuove iscrizioni senza data indicata ricevono automaticamente la data odierna, anche durante l'importazione CSV."
+    en_US: "Reporting includes module teachers; new enrollments without a specified date automatically use today's date, including CSV imports."
 
 volumes:
   exemplalabedu_data:
