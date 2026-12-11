@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.12
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.13
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -10,7 +10,7 @@ services:
       - exemplalabedu_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu"
-      APP_VERSION: "1.0.12"
+      APP_VERSION: "1.0.13"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
     healthcheck:
@@ -34,7 +34,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.12"
+  version: "1.0.13"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Aggiunto il modulo Rendicontazione: riepiloghi per edizione di allievi attivi, lezioni, ore pianificate e frequentate, costi associati, sessioni d'esame ed esiti. Esportazione CSV compatibile con fogli di calcolo. Il modulo Amministrazione gestisce i costi."
-    en_US: "Adds the Reporting module: per-edition summaries of active students, lessons, planned and attended hours, linked expenses, exam sessions and outcomes. CSV export for spreadsheets. The Administration module manages expenses."
+    it_IT: "Gestione utenti migliorata: modifica dei ruoli, aggiornamento dei dati account e reimpostazione password da parte dell'amministratore. Protezione contro la rimozione dell'ultimo amministratore attivo."
+    en_US: "Improved user management: administrators can edit roles, update account details and reset passwords. Protection prevents removal of the last active administrator."
 
 volumes:
   exemplalabedu_data:
