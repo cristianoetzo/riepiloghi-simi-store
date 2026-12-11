@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.23
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.24
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -10,7 +10,7 @@ services:
       - exemplalabedu_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu"
-      APP_VERSION: "1.0.23"
+      APP_VERSION: "1.0.24"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
     healthcheck:
@@ -34,7 +34,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.23"
+  version: "1.0.24"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Corretto il parser della sezione Sardegna del portale INAPP: la lettura segue i nodi testuali nell'ordine effettivo della pagina e si arresta alla regione successiva. Profili e settori sono validati prima dell'importazione; l'archivio resta invariato se la lettura è incompleta. Il catalogo ADA pubblico e i collegamenti esistenti sono conservati."
-    en_US: "Fixed the parser for the Sardinia section of the INAPP public portal. Profiles and sectors are validated before import; incomplete reads leave the archive unchanged. The public ADA catalogue and existing links are preserved."
+    it_IT: "Aggiunto l'importazione automatica delle schede di qualificazione PDF: crea il profilo e importa classificazioni, aree di attività, unità di competenza, abilità e conoscenze. Il profilo già esistente viene aggiornato senza rimuovere i collegamenti ai corsi. Migliorata anche la lettura dei dati della scheda INAPP."
+    en_US: "Added automatic qualification profile import from PDF, including classifications, activity areas, competence units, skills and knowledge. Existing course links are preserved when updating a profile."
 
 volumes:
   exemplalabedu_data:
