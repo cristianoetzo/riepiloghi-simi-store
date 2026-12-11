@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Aggiunta la Gestione del personale con cinque mansioni e fino a due mansioni per persona; nomina obbligatoria di un tutor per ogni corso."
-    en_US: "Added personnel management with five roles and up to two roles per person; each course now requires an assigned tutor."
+    it_IT: "Gestione del personale e nomina tutor; aggiunta la ripartizione automatica dei costi annuali tra le edizioni dello stesso corso attive nei 12 mesi dalla data di acquisto."
+    en_US: "Personnel management and course tutor assignment; annual expenses are automatically split across the same course editions active within 12 months from purchase."
 
 volumes:
   exemplalabedu_data:
