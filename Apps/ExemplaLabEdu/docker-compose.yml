@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Il repertorio Sardegna viene aggiornato dal portale pubblico INAPP, con classificazione per SEP. I collegamenti ADA già presenti sono conservati e non vengono creati abbinamenti non verificati. Database e dati dei corsi restano conservati."
-    en_US: "Sardinia qualifications are imported from the public INAPP portal and classified by SEP. Existing ADA links are preserved; unverified associations are never invented. Database and course data are preserved."
+    it_IT: "Il repertorio Sardegna e il catalogo pubblico nazionale delle ADA vengono aggiornati dal portale INAPP, con classificazione per SEP. I collegamenti profilo–ADA già presenti sono conservati e non vengono creati abbinamenti non verificati. Database e dati dei corsi restano conservati."
+    en_US: "Sardinia qualifications and the national public ADA catalogue are imported from INAPP and classified by SEP. Existing profile–ADA links are preserved; unverified associations are never invented. Database and course data are preserved."
 
 volumes:
   exemplalabedu_data:
