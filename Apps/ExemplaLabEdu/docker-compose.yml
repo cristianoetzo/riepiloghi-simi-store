@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.34
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.35
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -10,7 +10,7 @@ services:
       - exemplalabedu_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu"
-      APP_VERSION: "1.0.34"
+      APP_VERSION: "1.0.35"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
     healthcheck:
@@ -34,7 +34,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.34"
+  version: "1.0.35"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Gestione del personale, ripartizione dei costi annuali e tre modalità di rendicontazione per i corsi finanziati: costi reali, UCS e tassi forfettari."
-    en_US: "Personnel management, annual expense allocation, and three reporting methods for funded courses: actual costs, standard unit costs, and flat rates."
+    it_IT: "Tre modalità di rendicontazione per i corsi finanziati: costi reali, UCS e tassi forfettari. Campi CUP e codice locale per i corsi regionali finanziati."
+    en_US: "Three reporting methods for funded courses: actual costs, standard unit costs and flat rates. CUP and local code fields for regional funded courses."
 
 volumes:
   exemplalabedu_data:
