@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.21
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.22
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -10,7 +10,7 @@ services:
       - exemplalabedu_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu"
-      APP_VERSION: "1.0.21"
+      APP_VERSION: "1.0.22"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
     healthcheck:
@@ -34,7 +34,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.21"
+  version: "1.0.22"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Migliorata la gestione del repertorio regionale: aggiornamento automatico quando il servizio INAPP è disponibile e caricamento del file ufficiale profili.xls/.xlsx con profili, SEP e collegamenti ADA. I dati dei corsi restano conservati."
-    en_US: "Improved regional catalogue management: automatic update when the INAPP service is available and official profili.xls/.xlsx upload with qualifications, SEP and ADA links. Existing course data is preserved."
+    it_IT: "Il repertorio Sardegna viene aggiornato dal portale pubblico INAPP, con classificazione per SEP. I collegamenti ADA già presenti sono conservati e non vengono creati abbinamenti non verificati. Database e dati dei corsi restano conservati."
+    en_US: "Sardinia qualifications are imported from the public INAPP portal and classified by SEP. Existing ADA links are preserved; unverified associations are never invented. Database and course data are preserved."
 
 volumes:
   exemplalabedu_data:
