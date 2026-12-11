@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.42
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.43
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -33,7 +33,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.42"
+  version: "1.0.43"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -48,8 +48,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Rendicontazione: inclusi i docenti associati ai moduli didattici. Le nuove iscrizioni senza data indicata ricevono automaticamente la data odierna, anche durante l'importazione CSV."
-    en_US: "Reporting includes module teachers; new enrollments without a specified date automatically use today's date, including CSV imports."
+    it_IT: "Dashboard: ricerca rapida di corsi con scheda sintetica ed edizioni, e ricerca allievi con scheda anagrafica e storico delle iscrizioni."
+    en_US: "Dashboard: quick course search with summary and editions, and student search with profile and enrollment history."
 
 volumes:
   exemplalabedu_data:
