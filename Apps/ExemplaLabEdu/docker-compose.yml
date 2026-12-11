@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.10
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.11
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -10,7 +10,7 @@ services:
       - exemplalabedu_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu"
-      APP_VERSION: "1.0.10"
+      APP_VERSION: "1.0.11"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
     healthcheck:
@@ -34,7 +34,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.10"
+  version: "1.0.11"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Aggiunti gli esami: sessioni collegate alle edizioni, gestione candidati iscritti, esiti, voti e commissione. L’archivio documentale consente di collegare verbali e documenti alle sessioni."
-    en_US: "Adds exams: sessions linked to course editions, enrolled candidate management, outcomes, grades and exam commissions. The document archive can link minutes and files to exam sessions."
+    it_IT: "Aggiunto il modulo Amministrazione: registro costi, fornitori, categorie, associazione alle edizioni, modifica ed eliminazione dei movimenti e riepiloghi per categoria."
+    en_US: "Adds the Administration module: expense register, suppliers, categories, course-edition links, expense editing and deletion, and category summaries."
 
 volumes:
   exemplalabedu_data:
