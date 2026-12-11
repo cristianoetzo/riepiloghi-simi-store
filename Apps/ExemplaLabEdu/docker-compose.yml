@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.39
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.40
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -10,7 +10,6 @@ services:
       - exemplalabedu_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu"
-      APP_VERSION: "1.0.39"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
     healthcheck:
@@ -34,7 +33,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.39"
+  version: "1.0.40"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -49,7 +48,7 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Navigazione laterale corretta: collegamenti diretti ad Amministrazione e Rendicontazione da tutte le sezioni; controlli numerici e report economico aggiornati."
+    it_IT: "Versione applicativa centralizzata nel file VERSION; interfaccia e immagine Docker mostrano automaticamente la versione installata, evitando valori obsoleti nelle variabili d'ambiente."
     en_US: "Reporting budget balance now includes expenses, personnel and facility costs; stronger numeric validation and automated tests."
 
 volumes:
