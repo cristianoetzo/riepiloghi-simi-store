@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.24
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.25
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -10,7 +10,7 @@ services:
       - exemplalabedu_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu"
-      APP_VERSION: "1.0.24"
+      APP_VERSION: "1.0.25"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
     healthcheck:
@@ -34,7 +34,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.24"
+  version: "1.0.25"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Aggiunto l'importazione automatica delle schede di qualificazione PDF: crea il profilo e importa classificazioni, aree di attività, unità di competenza, abilità e conoscenze. Il profilo già esistente viene aggiornato senza rimuovere i collegamenti ai corsi. Migliorata anche la lettura dei dati della scheda INAPP."
-    en_US: "Added automatic qualification profile import from PDF, including classifications, activity areas, competence units, skills and knowledge. Existing course links are preserved when updating a profile."
+    it_IT: "Introdotti i moduli didattici nei corsi: ogni modulo ha titolo, descrizione e durata, può avere più docenti e, per i corsi regionali, deve essere collegato a un'AdA del profilo professionale associato. Le associazioni AdA sono validate sul profilo selezionato."
+    en_US: "Added course teaching modules with title, description, duration and multiple teachers. Regional course modules must be linked to an ADA belonging to the course's selected qualification profile."
 
 volumes:
   exemplalabedu_data:
