@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.18
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.19
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -10,7 +10,7 @@ services:
       - exemplalabedu_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu"
-      APP_VERSION: "1.0.18"
+      APP_VERSION: "1.0.19"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
     healthcheck:
@@ -34,7 +34,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.18"
+  version: "1.0.19"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Aggiunti repertorio regionale Sardegna, importazione Excel INAPP dei profili e collegamenti ADA, associazione del profilo ai corsi regionali e scelta tra autofinanziato e finanziato."
-    en_US: "Adds the Sardinia regional qualification catalogue, INAPP Excel import for profiles and ADA links, course profile association, and regional funding types."
+    it_IT: "Interfaccia grafica aggiornata con i colori del logo ExemplaLab: rosso, grigio e antracite. Mantiene tutte le funzionalità della versione precedente."
+    en_US: "Updated interface colors to match the ExemplaLab logo: red, gray and charcoal. Keeps all features from the previous version."
 
 volumes:
   exemplalabedu_data:
