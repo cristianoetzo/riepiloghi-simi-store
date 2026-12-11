@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.37
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.38
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -10,7 +10,7 @@ services:
       - exemplalabedu_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu"
-      APP_VERSION: "1.0.37"
+      APP_VERSION: "1.0.38"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
     healthcheck:
@@ -34,7 +34,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.37"
+  version: "1.0.38"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Riepilogo rendicontazione semplificato con budget totale, spese registrate e budget residuo; budget visibile per ogni edizione e nel dettaglio."
-    en_US: "Reporting overview simplified with total budget, recorded expenses and residual budget; budget shown per edition and in the edition detail."
+    it_IT: "Rendicontazione con budget residuo calcolato includendo spese, personale e costi delle strutture; controlli numerici rafforzati e test automatici."
+    en_US: "Reporting budget balance now includes expenses, personnel and facility costs; stronger numeric validation and automated tests."
 
 volumes:
   exemplalabedu_data:
