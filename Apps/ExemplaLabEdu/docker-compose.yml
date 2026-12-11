@@ -1,7 +1,7 @@
 name: exemplalabedu
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.28
+    image: ghcr.io/cristianoetzo/exemplalabedu:1.0.29
     container_name: exemplalabedu
     restart: unless-stopped
     ports:
@@ -10,7 +10,7 @@ services:
       - exemplalabedu_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu"
-      APP_VERSION: "1.0.28"
+      APP_VERSION: "1.0.29"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
     healthcheck:
@@ -34,7 +34,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.28"
+  version: "1.0.29"
   tagline:
     it_IT: Gestionale completo per agenzie formative
     en_US: Complete training agency management
@@ -49,8 +49,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu
   release_notes:
-    it_IT: "Aggiunta la rendicontazione dei costi del personale: costo orario lordo per docente e gestione di più addetti amministrativi con ore impegnate e costo orario lordo."
-    en_US: "Added personnel cost reporting: gross hourly cost per teacher and multiple administrative staff entries with committed hours and gross hourly cost."
+    it_IT: "Corretta la conservazione dell’AdA nei moduli; aggiunta l’associazione dei docenti alle edizioni e il comando per cancellare un’edizione con conferma."
+    en_US: "Fixed ADA retention when editing modules; added teacher assignments to editions and a confirmed delete-edition action."
 
 volumes:
   exemplalabedu_data:
