@@ -1,36 +1,57 @@
-# Riepiloghi SIMI - catalogo privato ZimaOS (V2)
+# Cristiano Etzo Store — catalogo ZimaOS
 
-Questa è la sorgente del catalogo privato, non ancora un catalogo pubblicato né un'immagine Docker già caricata.
+Catalogo pubblico di applicazioni per ZimaOS, generato nel formato App Store V2 e pubblicato tramite GitHub Pages.
 
-## Contenuto
-- `Apps/RiepiloghiSIMI/docker-compose.yml`: definizione installabile ZimaOS App Store V2.
-- `Apps/RiepiloghiSIMI/source/`: sorgenti dell'applicazione ricevuti nell'archivio originale.
-- `Apps/RiepiloghiSIMI/icon.svg`: icona del catalogo.
-- `store-config.json` e `supported-languages.json`: metadati del catalogo.
-- `.github/workflows/publish-image.yml`: costruisce e pubblica l'immagine su GHCR.
-- `.github/workflows/build-store.yml`: genera `dist/` come artefatto scaricabile.
+## Applicazioni incluse
 
-## Prima di installare
+- **ExemplaLabEdu** — applicazione per la gestione dell'attività formativa.
+- **Riepiloghi SIMI** — riepiloghi di ore, trasferte e costi del personale.
+- **Simi Is Back OMV** — applicazione per l'ambiente OpenMediaVault.
 
-1. Creare un repository GitHub e caricare tutti i file di questa cartella.
-2. In `Apps/RiepiloghiSIMI/docker-compose.yml`, sostituire `INSERISCI-USERNAME` con il proprietario GitHub in minuscolo.
-3. Verificare che il repository consenta GitHub Actions e che `GITHUB_TOKEN` abbia permesso `packages: write`.
-4. Eseguire l'azione **Build and publish Riepiloghi SIMI image**.
-5. In GitHub Packages impostare il pacchetto GHCR come **Public**, così ZimaOS può scaricare l'immagine senza credenziali. Il catalogo può rimanere privato; l'immagine pubblica contiene il codice applicativo, non i dati del database.
-6. Correggere `x-casaos.icon` nel compose con l'URL HTTPS effettivo dell'icona dopo aver scelto l'hosting.
-7. Scegliere un hosting HTTPS privato per i file `dist/`. Eseguire **Build ZimaOS private catalog** indicando la URL HTTPS definitiva che servirà la cartella `dist/`; scaricare l'artefatto `zimaos-private-store-dist` e pubblicarne il contenuto su quell'hosting.
-8. In ZimaOS aggiungere l'URL HTTPS del catalogo personalizzato, se la versione installata offre la gestione di store di terze parti.
+## Pubblicazione del catalogo
 
-## Dati e aggiornamenti
+Il workflow `.github/workflows/build-store.yml` ricostruisce il catalogo a ogni push sul branch `main` e lo pubblica su GitHub Pages.
 
-Il database, la chiave di sessione e il logo vengono conservati in `${APP_DATA_DIR}/data`, montato su `/app/data`. Non cancellare questa cartella durante gli aggiornamenti o la disinstallazione se vuoi conservare lo storico.
+URL del catalogo:
 
-La prima installazione crea il database e l'utente amministratore va creato tramite la procedura CLI documentata nel README dell'applicazione. Non riutilizzare un database di produzione senza prima aver fatto un backup completo della cartella dati.
+`https://cristianoetzo.github.io/Cristiano-Etzo-store/`
 
-## Nota sul carattere privato
+Perché la pubblicazione funzioni:
 
-Il catalogo `dist/` deve essere raggiungibile via HTTPS dal dispositivo ZimaOS. Se l'hosting richiede autenticazione HTTP, il client App Store potrebbe non riuscire a leggerlo: occorre una URL raggiungibile dal dispositivo, protetta tramite rete privata/VPN o altro controllo di accesso compatibile con richieste statiche. Non pubblicare il catalogo su GitHub Pages se deve restare privato.
+1. Nel repository GitHub aprire **Settings → Pages**.
+2. Impostare la pubblicazione tramite **GitHub Actions**.
+3. In **Settings → Actions → General**, consentire ai workflow i permessi richiesti. Il workflow dichiara già `contents: read`, `pages: write` e `id-token: write`.
+4. Verificare l'esito dell'esecuzione in **Actions** e attendere il completamento del deploy.
+5. Aggiungere in ZimaOS l'URL HTTPS indicato sopra come catalogo personalizzato.
 
-## Test sorgente
+**Attenzione:** questo repository e il catalogo pubblicato su GitHub Pages sono pubblici. Non inserire qui credenziali, password, chiavi, backup o dati degli utenti. GitHub Pages non è un hosting privato e non protegge il catalogo con autenticazione.
 
-I test presenti nel progetto originale risultano 102 superati. L'esecuzione di test in questo ambiente ha completato il conteggio ma il processo non si è chiuso correttamente entro il timeout; ripetere i test nel workflow di sviluppo prima di una release.
+## Immagini Docker
+
+I file Compose delle applicazioni puntano alle rispettive immagini pubblicate su GHCR. Il workflow di questo repository si occupa esclusivamente di generare e pubblicare il catalogo: non ricostruisce le immagini applicative.
+
+Per Riepiloghi SIMI, l'immagine configurata nel catalogo è:
+
+`ghcr.io/cristianoetzo/simi-is-back-right:latest`
+
+La pubblicazione e gli aggiornamenti di questa immagine devono essere gestiti dal progetto sorgente che la mantiene. Non usare il vecchio workflow che costruiva un'immagine a partire dai sorgenti storici presenti in questa cartella: non era allineato all'immagine indicata dal Compose installabile.
+
+## Persistenza e aggiornamenti
+
+Riepiloghi SIMI conserva i dati nel volume Docker nominato `riepiloghi_data`, montato in `/app/data`. Non eliminare il volume durante gli aggiornamenti o la reinstallazione se vuoi mantenere database, chiave di sessione, logo e altri file applicativi.
+
+Prima di aggiornare un'applicazione:
+
+1. Eseguire un backup dei dati persistenti.
+2. Verificare le note di rilascio e la compatibilità della versione.
+3. Aggiornare l'applicazione senza eliminare i volumi.
+4. Controllare i log e verificare l'accesso all'app.
+
+La cartella `Apps/RiepiloghiSIMI/source` contiene materiale sorgente storico e documentazione di sviluppo. Non costituisce la build ufficiale dell'immagine attualmente indicata dal Compose del catalogo e non deve essere usata per pubblicare automaticamente un'immagine sostitutiva.
+
+## Manutenzione
+
+- Mantenere aggiornati i tag delle immagini e i numeri di versione nei rispettivi Compose.
+- Verificare che ogni immagine GHCR sia pubblica oppure che ZimaOS disponga delle credenziali necessarie per scaricarla.
+- Non committare file temporanei Python (`__pycache__`, `*.py[cod]`), archivi di backup o segreti.
+- Dopo ogni modifica, controllare il workflow **Build and publish ZimaOS catalog** in GitHub Actions.
