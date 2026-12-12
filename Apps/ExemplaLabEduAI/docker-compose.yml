@@ -29,7 +29,6 @@ x-casaos:
     it_IT: ExemplaLabEdu AI
     en_US: ExemplaLabEdu AI
   icon: icon.svg
-  category: Education
   architectures:
     - amd64
     - arm64
