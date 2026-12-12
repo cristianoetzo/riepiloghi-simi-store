@@ -2,13 +2,13 @@
   "version": 2,
   "store_id": "riepiloghi-simi-private",
   "name": {
-    "it_IT": "Catalogo applicazioni",
-    "en_US": "Private Applications Store"
+    "it_IT": "Cristiano Etzo Store",
+    "en_US": "Cristiano Etzo Store"
   },
   "description": {
-    "it_IT": "Catalogo privato di applicazioni per ZimaOS, tra cui Riepiloghi SIMI ed ExemplaLabEdu.",
-    "en_US": "Private ZimaOS application catalog, including Riepiloghi SIMI and ExemplaLabEdu."
+    "it_IT": "Catalogo pubblico di applicazioni per ZimaOS: ExemplaLabEdu, Riepiloghi SIMI e Simi Is Back OMV.",
+    "en_US": "Public application catalog for ZimaOS: ExemplaLabEdu, Riepiloghi SIMI and Simi Is Back OMV."
   },
-  "maintainer": "Proprietario del server",
-  "url": "https://cristianoetzo.github.io/riepiloghi-simi-store/"
+  "maintainer": "cristianoetzo",
+  "url": "https://cristianoetzo.github.io/Cristiano-Etzo-store/"
 }
