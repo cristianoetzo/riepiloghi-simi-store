@@ -5,6 +5,7 @@ Catalogo personale di applicazioni per ZimaOS App Store V2.
 ## Applicazioni
 
 - **ExemplaLabEdu** — gestionale per agenzie formative.
+- **ExemplaLabEdu AI** — gestionale per agenzie formative con database SQLite e configurazione iniziale guidata.
 - **Riepiloghi SIMI** — riepiloghi di ore, trasferte e costi del personale.
 - **Simi Is Back OMV** — edizione per OpenMediaVault.
 
@@ -21,5 +22,6 @@ Le immagini Docker sono pubblicate separatamente su GitHub Container Registry (G
 ## Repository applicazioni
 
 - [ExemplaLabEdu](https://github.com/cristianoetzo/ExemplaLabEdu)
+- [ExemplaLabEdu AI](https://github.com/cristianoetzo/ExemplaLabEdu_ai)
 - [ExemplaLabEdu OMV](https://github.com/cristianoetzo/ExemplaLabEdu_omv)
 - [Simi-is-Back-right](https://github.com/cristianoetzo/Simi-is-Back-right)
