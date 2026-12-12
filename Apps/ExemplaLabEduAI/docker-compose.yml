@@ -5,25 +5,26 @@ services:
     container_name: exemplalabedu-ai
     restart: unless-stopped
     ports:
-      - "${WEBUI_PORT:-18083}:8000"
+      - "18083:8000"
     volumes:
       - exemplalabedu_ai_data:/app/data
     environment:
       APP_NAME: "ExemplaLabEdu AI"
       DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
       COOKIE_SECURE: "0"
+      PYTHONUNBUFFERED: "1"
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
       interval: 30s
       timeout: 10s
       retries: 3
-      start_period: 40s
+      start_period: 60s
 
 x-casaos:
   id: it.exemplalab.edu.ai
   main: web
   index: /
-  port_map: "${WEBUI_PORT:-18083}"
+  port_map: "18083"
   scheme: http
   title:
     it_IT: ExemplaLabEdu AI
