@@ -33,7 +33,13 @@ x-casaos:
   architectures:
     - amd64
     - arm64
+  category: Productivity
   version: "1.2.2"
+  update_at: "2026-12-12"
+  website: "https://github.com/cristianoetzo/ExemplaLabEdu_ai"
+  repo: "https://github.com/cristianoetzo/ExemplaLabEdu_ai"
+  docs: "https://github.com/cristianoetzo/ExemplaLabEdu_ai/blob/main/README.md"
+  support: "https://github.com/cristianoetzo/ExemplaLabEdu_ai/issues"
   tagline:
     it_IT: Gestionale per agenzie formative
     en_US: Training agency management system
