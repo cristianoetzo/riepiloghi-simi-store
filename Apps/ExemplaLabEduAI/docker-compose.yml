@@ -1,0 +1,58 @@
+name: exemplalabedu-ai
+services:
+  web:
+    image: ghcr.io/cristianoetzo/exemplalabedu-ai:1.0.43
+    container_name: exemplalabedu-ai
+    restart: unless-stopped
+    ports:
+      - "${WEBUI_PORT:-18083}:8000"
+    volumes:
+      - exemplalabedu_ai_data:/app/data
+    environment:
+      APP_NAME: "ExemplaLabEdu AI"
+      DATABASE_URL: "sqlite:////app/data/exemplalabedu.db"
+      COOKIE_SECURE: "0"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+x-casaos:
+  id: it.exemplalab.edu.ai
+  main: web
+  index: /
+  port_map: "${WEBUI_PORT:-18083}"
+  scheme: http
+  title:
+    it_IT: ExemplaLabEdu AI
+    en_US: ExemplaLabEdu AI
+  icon: icon.svg
+  category: Education
+  architectures:
+    - amd64
+    - arm64
+  version: "1.0.43"
+  tagline:
+    it_IT: Gestionale per agenzie formative
+    en_US: Training agency management system
+  description:
+    it_IT: >-
+      Gestionale per agenzie formative con database SQLite, gestione di corsi,
+      allievi, docenti, lezioni, presenze, documenti, esami e rendicontazione.
+      Include inizializzazione guidata del primo account amministratore.
+      I dati e la chiave di sessione sono conservati in un volume persistente.
+    en_US: >-
+      Training agency management system with SQLite database, course,
+      student, teacher, lesson, attendance, document, exam and reporting
+      management. Includes guided first administrator setup. Data and session
+      key are stored in a persistent volume.
+  author: Exempla Lab
+  developer: ExemplaLabEdu AI
+  release_notes:
+    it_IT: "Prima pubblicazione nel catalogo ZimaOS. Immagine Docker multi-architettura amd64/arm64; database e chiave di sessione persistenti."
+    en_US: "First ZimaOS catalog release. Multi-architecture amd64/arm64 Docker image; persistent database and session key."
+
+volumes:
+  exemplalabedu_ai_data:
