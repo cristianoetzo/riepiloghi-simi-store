@@ -1,7 +1,7 @@
 name: exemplalabedu-ai
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu-ai:1.0.43
+    image: ghcr.io/cristianoetzo/exemplalabedu-ai:1.2.2
     container_name: exemplalabedu-ai
     restart: unless-stopped
     ports:
@@ -33,7 +33,7 @@ x-casaos:
   architectures:
     - amd64
     - arm64
-  version: "1.0.43"
+  version: "1.2.2"
   tagline:
     it_IT: Gestionale per agenzie formative
     en_US: Training agency management system
@@ -51,8 +51,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu AI
   release_notes:
-    it_IT: "Prima pubblicazione nel catalogo ZimaOS. Immagine Docker multi-architettura amd64/arm64; database e chiave di sessione persistenti."
-    en_US: "First ZimaOS catalog release. Multi-architecture amd64/arm64 Docker image; persistent database and session key."
+    it_IT: "Versione 1.2.2: assistente AI locale collegabile a LM Studio/Ollama, ricerca globale, report direzionale, controlli qualità, bozze documentali AI, agenda, audit e backup. Mantiene il volume dati persistente esistente."
+    en_US: "Version 1.2.2: local AI assistant compatible with LM Studio/Ollama, global search, management reports, quality checks, AI document drafts, agenda, audit and backups. Preserves the existing persistent data volume."
 
 volumes:
   exemplalabedu_ai_data:
