@@ -32,7 +32,7 @@ x-casaos:
   category: Productivity
   architectures:
     - amd64
-  version: "1.0.0"
+  version: "1.0.5"
   tagline:
     it_IT: Gestione ore, trasferte e costi del personale
     en_US: Work hours, travel expenses and personnel costs
@@ -48,5 +48,5 @@ x-casaos:
   author: Cristiano Etzo
   developer: Simi-is-Back
   release_notes:
-    it_IT: Prima versione OMV nel catalogo.
-    en_US: First OMV catalog release.
+    it_IT: "Versione 1.0.5: confronto mensile, backup automatici, storico attività e configurazione SMTP."
+    en_US: "Version 1.0.5: monthly comparison, automatic backups, activity history and SMTP settings."
