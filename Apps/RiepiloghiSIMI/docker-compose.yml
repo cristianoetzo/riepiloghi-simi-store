@@ -52,11 +52,11 @@ x-casaos:
       Web application to import SIMI exports, calculate working hours, days,
       travel expenses and amounts, manage groups and users, compare personnel costs,
       and export Excel and CSV files. Data is stored in a persistent volume.
-  author: Proprietario del catalogo privato
+  author: Cristiano Etzo
   developer: Riepiloghi SIMI
   release_notes:
-    it_IT: Predisposta la configurazione SMTP Aruba per il recupero password.
-    en_US: Added Aruba SMTP settings for password recovery.
+    it_IT: Catalogo aggiornato; configurazione SMTP tramite variabili d'ambiente.
+    en_US: Catalog updated; SMTP configured through environment variables.
 
 volumes:
   riepiloghi_data:
