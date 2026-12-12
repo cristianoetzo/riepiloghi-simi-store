@@ -39,7 +39,7 @@ x-casaos:
   category: Productivity
   architectures:
     - amd64
-  version: "1.0.5"
+  version: "1.0.6"
   tagline:
     it_IT: Riepiloghi ore, trasferte e costi del personale
     en_US: Work hours, travel expenses and personnel costs summaries
@@ -55,8 +55,8 @@ x-casaos:
   author: Cristiano Etzo
   developer: Riepiloghi SIMI
   release_notes:
-    it_IT: "Versione 1.0.5: confronto automatico tra mesi; SMTP configurabile tramite variabili d'ambiente."
-    en_US: "Version 1.0.5: automatic month comparison; SMTP configurable through environment variables."
+    it_IT: "Versione 1.0.6: aggiornamento applicazione, confronto automatico tra mesi e recupero password tramite email."
+    en_US: "Version 1.0.6: application update, automatic month comparison and email password recovery."
 
 volumes:
   riepiloghi_data:
