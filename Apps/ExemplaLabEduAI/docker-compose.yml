@@ -1,7 +1,7 @@
 name: exemplalabedu-ai
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu-ai:1.2.7
+    image: ghcr.io/cristianoetzo/exemplalabedu-ai:1.2.8
     container_name: exemplalabedu-ai
     restart: unless-stopped
     ports:
