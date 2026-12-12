@@ -1,7 +1,7 @@
 name: exemplalabedu-ai
 services:
   web:
-    image: ghcr.io/cristianoetzo/exemplalabedu-ai:1.2.6
+    image: ghcr.io/cristianoetzo/exemplalabedu-ai:1.2.7
     container_name: exemplalabedu-ai
     restart: unless-stopped
     ports:
@@ -42,7 +42,7 @@ x-casaos:
     - amd64
     - arm64
   category: Productivity
-  version: "1.2.6"
+  version: "1.2.7"
   update_at: "2026-12-12"
   website: "https://github.com/cristianoetzo/ExemplaLabEdu_ai"
   repo: "https://github.com/cristianoetzo/ExemplaLabEdu_ai"
@@ -65,8 +65,8 @@ x-casaos:
   author: Exempla Lab
   developer: ExemplaLabEdu AI
   release_notes:
-    it_IT: "Versione 1.2.6: calendario settimanale visuale per corso con modulo e docente, importazione CSV allievi in Impostazioni e richiesta esami per corsi regionali finanziati e autofinanziati. Include recupero password via email. Mantiene il volume dati persistente esistente."
-    en_US: "Version 1.2.6: visual weekly calendar per course with module and teacher, student CSV import in Settings, and exam requests for funded and self-funded regional courses. Includes email password recovery. Preserves the existing persistent data volume."
+    it_IT: "Versione 1.2.7: calendario settimanale visuale per corso con modulo e docente, importazione CSV allievi in Impostazioni e richiesta esami per corsi regionali finanziati e autofinanziati. Include recupero password via email e calendario generale settimanale a blocchi per tutte le lezioni, con corso, modulo, docente e aula. Mantiene il volume dati persistente esistente."
+    en_US: "Version 1.2.7: visual weekly calendar per course with module and teacher, student CSV import in Settings, and exam requests for funded and self-funded regional courses. Includes email password recovery and a global weekly block calendar showing course, module, teacher and classroom. Preserves the existing persistent data volume."
 
 volumes:
   exemplalabedu_ai_data:
