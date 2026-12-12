@@ -45,8 +45,8 @@ x-casaos:
       OpenMediaVault edition of Simi-is-Back. Manage SIMI summaries, working hours,
       travel expenses, personnel costs, monthly and yearly comparisons, dashboard
       and PDF/Excel reports. Database and logo are stored in a persistent volume.
-  author: Cristiano App Store
+  author: Cristiano Etzo
   developer: Simi-is-Back
   release_notes:
-    it_IT: Prima versione OMV nel catalogo privato.
-    en_US: First OMV edition in the private catalog.
+    it_IT: Prima versione OMV nel catalogo.
+    en_US: First OMV catalog release.
