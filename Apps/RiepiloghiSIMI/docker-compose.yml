@@ -55,8 +55,8 @@ x-casaos:
   author: Cristiano Etzo
   developer: Riepiloghi SIMI
   release_notes:
-    it_IT: Versione 1.0.5: confronto automatico tra mesi; SMTP configurabile tramite variabili d'ambiente.
-    en_US: Version 1.0.5: automatic month comparison; SMTP configurable through environment variables.
+    it_IT: "Versione 1.0.5: confronto automatico tra mesi; SMTP configurabile tramite variabili d'ambiente."
+    en_US: "Version 1.0.5: automatic month comparison; SMTP configurable through environment variables."
 
 volumes:
   riepiloghi_data:
