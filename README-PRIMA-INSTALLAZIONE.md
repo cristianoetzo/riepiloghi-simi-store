@@ -5,6 +5,7 @@ Catalogo pubblico di applicazioni per ZimaOS, generato nel formato App Store V2 
 ## Applicazioni incluse
 
 - **ExemplaLabEdu** — applicazione per la gestione dell'attività formativa.
+- **ExemplaLabEdu AI** — gestionale per agenzie formative con database SQLite e configurazione iniziale guidata.
 - **Riepiloghi SIMI** — riepiloghi di ore, trasferte e costi del personale.
 - **Simi Is Back OMV** — applicazione per l'ambiente OpenMediaVault.
 
