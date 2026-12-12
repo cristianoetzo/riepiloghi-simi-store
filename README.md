@@ -1,16 +1,25 @@
-# Catalogo applicazioni ZimaOS
+# Cristiano Etzo Store — ZimaOS
 
-Catalogo personale ZimaOS App Store V2.
+Catalogo personale di applicazioni per ZimaOS App Store V2.
 
 ## Applicazioni
-- **Riepiloghi SIMI**: riepiloghi ore, trasferte e costi del personale.
-- **ExemplaLabEdu**: gestionale per agenzie formative.
+
+- **ExemplaLabEdu** — gestionale per agenzie formative.
+- **Riepiloghi SIMI** — riepiloghi di ore, trasferte e costi del personale.
+- **Simi Is Back OMV** — edizione per OpenMediaVault.
 
 ## Pubblicazione
-Il workflow GitHub Actions `.github/workflows/build-store.yml` genera e pubblica il catalogo su GitHub Pages.
 
-Le immagini Docker delle applicazioni sono pubblicate separatamente su GitHub Container Registry. I dati applicativi restano nei volumi persistenti locali di ZimaOS.
+Il workflow GitHub Actions `.github/workflows/build-store.yml` genera il catalogo e lo pubblica su GitHub Pages.
+
+URL pubblico: https://cristianoetzo.github.io/Cristiano-Etzo-store/
+
+Il repository e il catalogo GitHub Pages sono pubblici. Non inserire credenziali, chiavi, backup o dati personali. I dati delle applicazioni rimangono nei volumi persistenti del dispositivo ZimaOS.
+
+Le immagini Docker sono pubblicate separatamente su GitHub Container Registry (GHCR). Il workflow del catalogo pubblica soltanto i metadati e i file dell'App Store, non ricostruisce le immagini applicative.
 
 ## Repository applicazioni
+
 - [ExemplaLabEdu](https://github.com/cristianoetzo/ExemplaLabEdu)
 - [ExemplaLabEdu OMV](https://github.com/cristianoetzo/ExemplaLabEdu_omv)
+- [Simi-is-Back-right](https://github.com/cristianoetzo/Simi-is-Back-right)
